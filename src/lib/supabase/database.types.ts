@@ -2260,11 +2260,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      event_audience: {
-        Args: { p_event: Database["public"]["Tables"]["events"]["Row"] }
-        Returns: string[]
-      }
-      event_email_queue_count: { Args: { p_event_id: string }; Returns: number }
       event_approved_counts: {
         Args: { p_event_ids: string[] }
         Returns: {
@@ -2272,6 +2267,11 @@ export type Database = {
           event_id: string
         }[]
       }
+      event_audience: {
+        Args: { p_event: Database["public"]["Tables"]["events"]["Row"] }
+        Returns: string[]
+      }
+      event_email_queue_count: { Args: { p_event_id: string }; Returns: number }
       event_is_visible: { Args: { p_event_id: string }; Returns: boolean }
       event_media_list: {
         Args: { p_event_id: string }
