@@ -360,6 +360,20 @@ async function AccountContent() {
                   dark
                 />
                 <Tile
+                  href="/admin/events"
+                  icon={<ShieldIcon className={icon} />}
+                  title={tA("adminEvents")}
+                  meta={tA("adminTitle")}
+                  dark
+                />
+                <Tile
+                  href="/admin/organizers"
+                  icon={<ShieldIcon className={icon} />}
+                  title={tA("adminOrganizers")}
+                  meta={tA("adminTitle")}
+                  dark
+                />
+                <Tile
                   href="/admin/feedback"
                   icon={<UserIcon className={icon} />}
                   title={tA("feedbackAdmin")}

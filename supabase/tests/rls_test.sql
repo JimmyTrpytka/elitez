@@ -2832,6 +2832,120 @@ do $$ begin
 end $$;
 reset role;
 
+-- =====================================================================
+-- Nástroje admina: ban, smazání účtu, smazání eventu
+-- Alice = admin, Hana / Ivan / Jana = členové (ze zón)
+-- =====================================================================
+insert into public.organizers (id, profile_id, name, slug, status) values
+  ('00000000-0000-4000-c000-0000000d0a03', '00000000-0000-4000-a000-0000000d0a03', 'Jana Events', 'rls-jana-events', 'approved');
+insert into public.events (id, organizer_id, slug, title, starts_at, ends_at, status, access)
+values ('00000000-0000-4000-e000-0000000000a3', '00000000-0000-4000-c000-0000000d0a03',
+  'rls-jana-sraz', 'Janin sraz', now() + interval '30 days', now() + interval '31 days', 'published', 'public');
+
+-- Člen nic z toho nesmí
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a01","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  begin perform public.admin_set_banned('00000000-0000-4000-a000-0000000d0a02', true, 'x');
+    raise exception 'FAIL: člen zabanoval člena';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  begin perform public.admin_delete_user('00000000-0000-4000-a000-0000000d0a02');
+    raise exception 'FAIL: člen smazal účet';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  begin perform public.admin_delete_event('00000000-0000-4000-e000-0000000000a3');
+    raise exception 'FAIL: člen smazal event';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  begin perform * from public.admin_list_events();
+    raise exception 'FAIL: člen vidí přehled eventů';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  begin perform * from public.admin_list_organizers();
+    raise exception 'FAIL: člen vidí přehled pořadatelů';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  -- sloupce banu nejde měnit přímo
+  begin update public.profiles set banned_at = now() where id = auth.uid();
+    raise exception 'FAIL: člen si sám nastavil ban';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- Admin: ban Ivana, sebe ani admina nejde
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  begin perform public.admin_set_banned('00000000-0000-4000-a000-00000000a11c', true, null);
+    raise exception 'FAIL: admin zabanoval sám sebe';
+  exception when raise_exception then if sqlerrm <> 'cannot_ban_self' then raise; end if; end;
+  perform public.admin_set_banned('00000000-0000-4000-a000-0000000d0a02', true, 'Nevhodné fotky');
+  if (select count(*) from public.admin_list_users('rls_ivan', 10) where banned_at is not null) <> 1 then
+    raise exception 'FAIL: ban není v přehledu uživatelů';
+  end if;
+  if (select count(*) from public.admin_list_events() where id = '00000000-0000-4000-e000-0000000000a3') <> 1 then
+    raise exception 'FAIL: admin nevidí event v přehledu';
+  end if;
+  if (select events from public.admin_list_organizers() where id = '00000000-0000-4000-c000-0000000d0a03') <> 1 then
+    raise exception 'FAIL: přehled pořadatelů nesedí';
+  end if;
+end $$;
+reset role;
+
+-- Návštěvník zabanovaného nevidí (profil ani auto)
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+set local role anon;
+do $$ begin
+  if exists (select 1 from public.profiles where id = '00000000-0000-4000-a000-0000000d0a02') then
+    raise exception 'FAIL: návštěvník vidí zabanovaný profil';
+  end if;
+  if exists (select 1 from public.vehicles where id = '00000000-0000-4000-b000-0000000d0a02') then
+    raise exception 'FAIL: návštěvník vidí auto zabanovaného';
+  end if;
+end $$;
+reset role;
+
+-- Zabanovaný si profil znovu nezveřejní
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a02","role":"authenticated"}', true);
+set local role authenticated;
+update public.profiles set visibility = 'public' where id = '00000000-0000-4000-a000-0000000d0a02';
+reset role;
+do $$ begin
+  if (select visibility from public.profiles where id = '00000000-0000-4000-a000-0000000d0a02') <> 'private' then
+    raise exception 'FAIL: zabanovaný si zveřejnil profil';
+  end if;
+end $$;
+
+-- Zrušení banu vrátí původní viditelnost; smazání účtů a eventu
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  perform public.admin_set_banned('00000000-0000-4000-a000-0000000d0a02', false, null);
+  begin perform public.admin_delete_user('00000000-0000-4000-a000-0000000d0a03');
+    raise exception 'FAIL: smazán pořadatel s eventy';
+  exception when raise_exception then if sqlerrm <> 'user_has_events' then raise; end if; end;
+  begin perform public.admin_delete_user('00000000-0000-4000-a000-00000000a11c');
+    raise exception 'FAIL: admin smazal sám sebe';
+  exception when raise_exception then if sqlerrm <> 'cannot_delete_self' then raise; end if; end;
+  perform public.admin_delete_user('00000000-0000-4000-a000-0000000d0a02');
+  perform public.admin_delete_event('00000000-0000-4000-e000-0000000000a3');
+  perform public.admin_delete_event('00000000-0000-4000-e000-0000000000a0');
+end $$;
+reset role;
+do $$ begin
+  if (select visibility from public.profiles where id = '00000000-0000-4000-a000-0000000d0a01') is null then
+    raise exception 'FAIL: chybí profil Hany';
+  end if;
+  if exists (select 1 from auth.users where id = '00000000-0000-4000-a000-0000000d0a02')
+     or exists (select 1 from public.vehicles where owner_id = '00000000-0000-4000-a000-0000000d0a02') then
+    raise exception 'FAIL: účet Ivana nebo jeho auto zůstalo';
+  end if;
+  if exists (select 1 from public.events where id in ('00000000-0000-4000-e000-0000000000a3', '00000000-0000-4000-e000-0000000000a0'))
+     or exists (select 1 from public.event_zones where event_id = '00000000-0000-4000-e000-0000000000a0') then
+    raise exception 'FAIL: smazaný event nebo jeho zóny zůstaly';
+  end if;
+end $$;
+
 select 'OK: všechny testy pravidel přístupu prošly' as vysledek;
 
 rollback;

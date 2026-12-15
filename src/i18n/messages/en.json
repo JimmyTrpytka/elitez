@@ -208,7 +208,9 @@
     "adminCrews": "Crews to review",
     "adminCrewsPending": "{count} waiting for review",
     "portfolio": "Portfolio",
-    "portfolioMeta": "Photos and videos on your profile"
+    "portfolioMeta": "Photos and videos on your profile",
+    "adminEvents": "Events (admin)",
+    "adminOrganizers": "Organizers (admin)"
   },
   "Profile": {
     "editTitle": "Edit profile",
@@ -1379,7 +1381,9 @@
       "generic": "The change failed. Please try again."
     },
     "confirmGrantVerified": "Grant Verified status to this member? They will be able to found crews, among other things.",
-    "confirmRevokeVerified": "Remove Verified status from this member?"
+    "confirmRevokeVerified": "Remove Verified status from this member?",
+    "banned": "Banned",
+    "bannedAt": "Banned {date}"
   },
   "Social": {
     "turboCount": "{count, plural, one {# turbo} other {# turbos}}",
@@ -2241,5 +2245,44 @@
     "unmarkPaid": "Undo payment",
     "filterLabel": "Filter by zone",
     "allZones": "All zones"
+  },
+  "AdminModeration": {
+    "backToAccount": "← Back to my account",
+    "cancel": "Cancel",
+    "ban": "Ban",
+    "unban": "Lift ban",
+    "banQuestion": "Ban {name}? They won't be able to sign in (open sessions end within an hour) and their profile, garage, cars, dream cars and portfolio disappear from the site. Nothing is deleted, the ban can be lifted.",
+    "banReasonPlaceholder": "Reason (optional, only admins see it)",
+    "banConfirm": "Ban",
+    "deleteUser": "Delete account",
+    "deleteUserQuestion": "Delete {name}'s account PERMANENTLY? Profile, garage, cars, photos, dream cars, portfolio, registrations, turbos and crews they founded will be removed. This can't be undone.",
+    "deleteUserConfirm": "Yes, delete permanently",
+    "eventsTitle": "Events – admin",
+    "eventsIntro": "All events including drafts. Deleting is permanent – registrations, gallery and notifications go too. If an event just shouldn't be visible, the organizer can cancel it.",
+    "registrations": "{count, plural, =0 {no registrations} one {# registration} other {# registrations}}",
+    "deleteEvent": "Delete event",
+    "deleteEventQuestion": "Delete “{title}” PERMANENTLY? {count, plural, =0 {It has no registrations.} one {# registration will be deleted too.} other {# registrations will be deleted too.}} This can't be undone.",
+    "deleteEventConfirm": "Yes, delete event",
+    "organizersTitle": "Organizers – admin",
+    "organizersIntro": "An organizer can only be deleted when it has no events (delete the events first).",
+    "crewOrganizer": "Crew",
+    "personOrganizer": "Person",
+    "organizerSuspended": "suspended",
+    "events": "{count, plural, =0 {no events} one {# event} other {# events}}",
+    "deleteOrganizer": "Delete organizer",
+    "deleteOrganizerQuestion": "Delete organizer {name} permanently? The organizer profile, logo, seasons and followers go too.",
+    "deleteOrganizerConfirm": "Yes, delete",
+    "organizerHasEvents": "Has {count, plural, one {# event} other {# events}} – can't be deleted",
+    "errors": {
+      "not_allowed": "You don't have permission for this.",
+      "cannot_ban_self": "You can't ban yourself.",
+      "cannot_delete_self": "You can't delete yourself.",
+      "user_is_admin": "Admins can't be banned or deleted. Remove the admin role first.",
+      "user_has_events": "This user organizes events (personally or via their crew). Delete or hand over the events first.",
+      "has_events": "The organizer has events – delete them first.",
+      "not_found": "It no longer exists (maybe someone already deleted it).",
+      "no_service_key": "The Supabase secret key is missing on the server, the action can't run.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }
