@@ -229,3 +229,4 @@ Vlastník projektu **není programátor**. Proto:
 - `decide_media_request` posílá `media_approved` / `media_rejected` i e-mailem (jen při skutečné změně stavu).
 - Štítek data na kartě eventu: `eventDateBadge` (`src/lib/dates.ts`) – vícedenní „19–20 / ČVN“.
 - Formulář eventu: „Najít podle adresy“ = serverová akce `geocodeAddress` (`src/lib/organizer/geocode.ts`, OpenStreetMap Nominatim, jen přihlášení) + odkaz na kontrolu v Google Mapách.
+- POZOR `npm run db:types` (15. 12. 2026): generátor Supabase teď vypisuje nový formát (`ComputedFields`, funkce nad `events` jako sloupce) a build pak padá v `src/lib/data/events.ts`. Do vyřešení nové sloupce dopisuj do `database.types.ts` ručně a vygenerovaný soubor vrať (`git checkout`).
