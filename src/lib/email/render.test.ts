@@ -50,6 +50,30 @@ describe("e-maily", () => {
     expect(mail.html).toMatch(/\/cs\/e\//);
   });
 
+  it("schválení akreditace: vlastní e-mail pro média se zprávou pořadatele", () => {
+    const mail = renderEmail("media_approved", "cs", { ...payload, message: "Parkuj u brány C" });
+    expect(mail.subject).toBe("Akreditace schválena – Tuning show Trojhalí");
+    expect(mail.text).toContain("Zpráva od pořadatele:\nParkuj u brány C");
+    expect(mail.text).not.toContain("vozidlem");
+  });
+
+  it("zamítnutí akreditace", () => {
+    const mail = renderEmail("media_rejected", "en", payload);
+    expect(mail.subject).toBe("Accreditation – Tuning show Trojhalí");
+  });
+
+  it("informace pro účastníky: anglický příjemce dostane anglickou verzi, jinak českou", () => {
+    const texts = { participant_info: "Příjezd v pátek", participant_info_en: "Arrive on Friday" };
+    expect(renderEmail("registration_approved", "en", { ...payload, ...texts }).text).toContain("Arrive on Friday");
+    expect(renderEmail("registration_approved", "cs", { ...payload, ...texts }).text).toContain("Příjezd v pátek");
+    expect(renderEmail("registration_approved", "en", { ...payload, participant_info: "Jen česky" }).text).toContain("Jen česky");
+  });
+
+  it("zamítnutí obsahuje vlastní text pořadatele", () => {
+    const mail = renderEmail("registration_rejected", "cs", { ...payload, reason: "capacity", rejection_info: "Zkus to na jaře!" });
+    expect(mail.text).toContain("Zkus to na jaře!");
+  });
+
   it("anglická verze", () => {
     const mail = renderEmail("registration_waitlist", "en", payload);
     expect(mail.subject).toBe("Waitlist – Tuning show Trojhalí");

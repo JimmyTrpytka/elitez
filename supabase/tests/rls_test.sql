@@ -1714,6 +1714,11 @@ do $$ begin
                  where user_id = '00000000-0000-4000-a000-000000000b0b' and type = 'media_approved') then
     raise exception 'FAIL: schválená média nedostala upozornění';
   end if;
+  if not exists (select 1 from public.email_outbox
+                 where user_id = '00000000-0000-4000-a000-000000000b0b' and template = 'media_approved'
+                   and payload->>'message' = 'Vítej!') then
+    raise exception 'FAIL: schválení akreditace nepřišlo e-mailem';
+  end if;
 end $$;
 
 -- Žádost o akreditaci: potvrzení žadateli (i e-mailem) a upozornění pořadateli
@@ -2176,8 +2181,8 @@ values
   ('00000000-0000-4000-e000-000000000021', '00000000-0000-4000-c000-00000000000a',
    'rls-uprava', 'Úprava přihlášky', now() + interval '60 days', now() + interval '61 days',
    'published', 'public', null, now() - interval '1 day', 0, 0, false);
-insert into public.event_participant_info (event_id, body)
-values ('00000000-0000-4000-e000-000000000020', 'Příjezd od 8:00, brána B');
+insert into public.event_participant_info (event_id, body, body_en, rejection_body)
+values ('00000000-0000-4000-e000-000000000020', 'Příjezd od 8:00, brána B', 'Arrival from 8 am, gate B', 'Díky za zájem');
 
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-0000000f0a01","role":"authenticated"}', true);
@@ -2233,6 +2238,14 @@ begin
   perform set_config('rls.fanda_reg', r.id::text, true);
 end $$;
 reset role;
+
+do $$ begin
+  if not exists (select 1 from public.email_outbox
+                 where user_id = '00000000-0000-4000-a000-0000000f0a01' and template = 'registration_approved'
+                   and payload->>'participant_info_en' = 'Arrival from 8 am, gate B') then
+    raise exception 'FAIL: e-mail o schválení nemá anglickou verzi informací';
+  end if;
+end $$;
 
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-000000000b0b","role":"authenticated"}', true);

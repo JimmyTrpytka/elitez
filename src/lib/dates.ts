@@ -124,3 +124,25 @@ export function formatTime(iso: string, locale: string, tz: string = DEFAULT_EVE
 export function hasEnded(iso: string): boolean {
   return new Date(iso).getTime() <= Date.now();
 }
+
+/**
+ * Den a měsíc pro „štítek“ s datem, např. 19 / ČVN.
+ * Vícedenní akce: 19–20 / ČVN, přes konec měsíce 31–1 / ŘÍJ–LIS.
+ */
+export function eventDateBadge(startIso: string, endIso: string, locale: string, tz: string) {
+  const dayOf = (d: Date) => new Intl.DateTimeFormat(locale, { timeZone: tz, day: "numeric" }).format(d);
+  const monthOf = (d: Date) =>
+    new Intl.DateTimeFormat(locale, { timeZone: tz, month: "short" }).format(d).replace(".", "").toUpperCase();
+  const keyOf = (d: Date) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  const multiDay = !Number.isNaN(end.getTime()) && keyOf(end) > keyOf(start);
+  if (!multiDay) return { day: dayOf(start), month: monthOf(start), multiDay: false };
+  const sameMonth = keyOf(start).slice(0, 7) === keyOf(end).slice(0, 7);
+  return {
+    day: `${dayOf(start).replace(".", "")}–${dayOf(end).replace(".", "")}`,
+    month: sameMonth ? monthOf(start) : `${monthOf(start)}–${monthOf(end)}`,
+    multiDay: true,
+  };
+}

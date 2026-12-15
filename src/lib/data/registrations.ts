@@ -119,16 +119,32 @@ export async function getRegistrationFormContext(): Promise<RegistrationFormCont
   };
 }
 
-/** Informace pro schválené účastníky (RLS: jen schválený účastník nebo pořadatel). */
-export async function getParticipantInfo(eventId: string): Promise<string | null> {
+export type EventParticipantTexts = {
+  body: string | null;
+  body_en: string | null;
+  rejection_body: string | null;
+  rejection_body_en: string | null;
+};
+
+/**
+ * Texty pořadatele pro účastníky: informace pro schválené a text zamítnutí,
+ * obojí česky a anglicky (RLS: jen schválený účastník nebo pořadatel).
+ */
+export async function getParticipantInfo(eventId: string): Promise<EventParticipantTexts | null> {
   const supabase = await createClient();
   if (!supabase) return null;
   const { data } = await supabase
     .from("event_participant_info")
-    .select("body")
+    .select("body, body_en, rejection_body, rejection_body_en")
     .eq("event_id", eventId)
     .maybeSingle();
-  return data?.body ?? null;
+  return data ?? null;
+}
+
+/** Informace pro schválené v jazyce čtenáře (anglicky, je-li vyplněná anglická verze). */
+export function participantInfoFor(texts: EventParticipantTexts | null, locale: string): string | null {
+  if (!texts) return null;
+  return (locale === "en" ? texts.body_en || texts.body : texts.body || texts.body_en) || null;
 }
 
 export type MyEventRegistration = Registration & {

@@ -16,6 +16,7 @@ import { eventSlug, isValidSlug } from "@/lib/slug";
 import { emptyToNull, parseIntInRange } from "@/lib/validation";
 import { parseQuestionsJson } from "@/lib/questions-parse";
 import { parseSocialFields } from "@/lib/social-links";
+import { normalizeUrl } from "@/lib/url";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const SIZES = ["sm", "md", "lg"] as const;
@@ -164,6 +165,7 @@ export type EventErrorKey =
   | "countryInvalid"
   | "tooLong"
   | "socialInvalid"
+  | "ticketsUrlInvalid"
   | "mediaCapacityInvalid"
   | "questionsInvalid"
   | "notAllowed"
@@ -244,8 +246,24 @@ export async function saveEvent(
   const mediaCapacity = mediaLimited ? parseIntInRange(text(formData, "media_capacity"), 1, 500) : null;
   if (mediaLimited && !mediaCapacity) return { status: "error", error: "mediaCapacityInvalid" };
   const minPhotos = parseIntInRange(text(formData, "min_photos"), 0, 10) ?? 0;
-  const participantInfo = text(formData, "participant_info").trim();
-  if (participantInfo.length > 5000) return { status: "error", error: "tooLong" };
+  // Texty pro účastníky (česky + anglicky): informace pro schválené, text zamítnutí
+  const participantTexts = {
+    body: emptyToNull(text(formData, "participant_info").trim()),
+    body_en: emptyToNull(text(formData, "participant_info_en").trim()),
+    rejection_body: emptyToNull(text(formData, "rejection_info").trim()),
+    rejection_body_en: emptyToNull(text(formData, "rejection_info_en").trim()),
+  };
+  if ((participantTexts.body?.length ?? 0) > 5000 || (participantTexts.body_en?.length ?? 0) > 5000)
+    return { status: "error", error: "tooLong" };
+  if ((participantTexts.rejection_body?.length ?? 0) > 3000 || (participantTexts.rejection_body_en?.length ?? 0) > 3000)
+    return { status: "error", error: "tooLong" };
+  // Vstupenky (prodej mimo ELITEZ – jen odkaz) a informace pro vystavovatele
+  const ticketsUrl = normalizeUrl(text(formData, "tickets_url"));
+  if (ticketsUrl === undefined || (ticketsUrl && !ticketsUrl.startsWith("https://")))
+    return { status: "error", error: "ticketsUrlInvalid", field: "tickets_url" };
+  const ticketsNote = emptyToNull(text(formData, "tickets_note").trim())?.slice(0, 300) ?? null;
+  const exhibitorInfo = emptyToNull(text(formData, "exhibitor_info").trim());
+  if ((exhibitorInfo?.length ?? 0) > 3000) return { status: "error", error: "tooLong" };
   const questions = parseQuestionsJson(text(formData, "questions_json"));
   if (!questions.ok) return { status: "error", error: "questionsInvalid" };
 
@@ -284,6 +302,9 @@ export async function saveEvent(
     auto_approve: formData.get("auto_approve") === "on",
     hold_decisions: formData.get("hold_decisions") === "on",
     confirm_days_before: parseIntInRange(text(formData, "confirm_days_before"), 1, 30) || null,
+    tickets_url: ticketsUrl,
+    tickets_note: ticketsNote,
+    exhibitor_info: exhibitorInfo,
   };
 
   let eventId = id;
@@ -308,10 +329,11 @@ export async function saveEvent(
   }
 
   // Informace pro schválené (samostatná tabulka, čtou ji jen schválení a pořadatel)
-  const { error: infoError } = participantInfo
+  const hasTexts = Object.values(participantTexts).some(Boolean);
+  const { error: infoError } = hasTexts
     ? await ctx.supabase.from("event_participant_info").upsert({
         event_id: eventId,
-        body: participantInfo,
+        ...participantTexts,
         updated_at: new Date().toISOString(),
       })
     : await ctx.supabase.from("event_participant_info").delete().eq("event_id", eventId);
@@ -401,11 +423,11 @@ export async function duplicateEvent(eventId: string, localeValue: string): Prom
   // Informace pro schválené účastníky se kopírují taky
   const { data: info } = await ctx.supabase
     .from("event_participant_info")
-    .select("body")
+    .select("body, body_en, rejection_body, rejection_body_en")
     .eq("event_id", eventId)
     .maybeSingle();
   if (info) {
-    await ctx.supabase.from("event_participant_info").insert({ event_id: result.id, body: info.body });
+    await ctx.supabase.from("event_participant_info").insert({ event_id: result.id, ...info });
   }
 
   // Vlastní otázky se kopírují taky

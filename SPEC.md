@@ -214,9 +214,12 @@ Cíl: registrace na Trojhalí (stovky přihlášek, výběr ~200 aut) musí být
 - **L) Potvrzení účasti:** pořadatel zvolí, kolik dní před eventem dostanou schválení výzvu „Potvrď, že přijedeš“. Kdo odpoví „Nepřijedu“, uvolní místo (posune se čekací listina). Kdo nepotvrdí, je v seznamu označený „nepotvrdil“ – místo uvolní pořadatel ručně.
 - Upřesnění L: pořadatel volí 2/3/5/7/14 dní před eventem (nebo nevyžadovat). Výzvy rozesílá denní úloha (7:00 UTC) – kdo je schválený později, dostane výzvu další den; potvrdit jde hned v Moje registrace nebo na stránce eventu.
 - **Verified – rychlá cesta:** viz 5.1 (rozhodnuto 17. 11. 2026).
+- **M) Texty pro vystavovatele (rozhodnuto 15. 12. 2026):** u eventu „Důležité informace pro vystavovatele“ (veřejné, ukazují se zvýrazněně na stránce eventu a ve formuláři přihlášky ještě před odesláním); vlastní text do e-mailu o zamítnutí; informace pro schválené i text zamítnutí lze napsat ručně i anglicky (příjemce s webem v angličtině dostane anglickou verzi, jinak českou). Polština zatím není – web umí jen češtinu a angličtinu.
+- **Akreditace médií:** o schválení i zamítnutí přijde médiu e-mail (vlastní text pro média, bez pokynů pro vystavovatele aut).
 
 ### 5.2 Ticketing
 **Ve v1 není.** Registrace je jen žádost o účast. Vstupné se řeší mimo aplikaci (jako dosud).
+**Odkaz na předprodej (rozhodnuto 15. 12. 2026):** pořadatel může u eventu vyplnit odkaz na prodej vstupenek u jiné služby (GoOut, Ticketportal…) a krátký popisek; na stránce eventu se ukáže tlačítko „Koupit vstupenky“. Peníze přes ELITEZ nejdou. Vlastní prodej případně později (po ostré zkoušce registrací).
 Důvod: riziko výpadku v den akce. Pozdější ticketing bude zapnutelná funkce, ne závislost.
 
 **Check-in** (QR) ale **v1 je**: slouží k ověření účasti pro odznaky. Musí fungovat **i offline** a nesmí být nutný pro vpuštění na akci (záložní postup: tištěný seznam).

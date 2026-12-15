@@ -50,6 +50,12 @@ export type EventFormValues = {
   hold_decisions: boolean;
   confirm_days_before: number | null;
   participant_info: string;
+  participant_info_en: string;
+  rejection_info: string;
+  rejection_info_en: string;
+  tickets_url: string;
+  tickets_note: string;
+  exhibitor_info: string;
   questions: QuestionDraft[];
   social: Partial<Record<"website_url" | "instagram_url" | "facebook_url" | "tiktok_url" | "youtube_url", string | null>>;
 };
@@ -58,6 +64,27 @@ const initial: EventFormState = { status: "idle" };
 const HEAD_START = [0, 24, 72, 168, 720] as const;
 const MIN_PHOTOS = [0, 1, 2, 3, 4, 5] as const;
 const CONFIRM_DAYS = [0, 2, 3, 5, 7, 14] as const;
+
+/** Rozbalovací anglická verze textu (pro členy, kteří mají web v angličtině). */
+function EnglishVersion({
+  summary,
+  hint,
+  open,
+  children,
+}: {
+  summary: string;
+  hint: string;
+  open: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details open={open} className="-mt-2 rounded-control border border-line px-4 py-3">
+      <summary className="cursor-pointer text-sm font-semibold text-ink">🇬🇧 {summary}</summary>
+      <p className="mt-1 mb-3 text-xs text-subtle">{hint}</p>
+      {children}
+    </details>
+  );
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -209,8 +236,38 @@ export function EventForm({
         <SocialFields values={values.social} errorField={errField} errorMessage={errMessage} />
       </Section>
 
+      <Section title={t("ticketsTitle")}>
+        <p className="-mt-2 text-sm text-ink-soft">{t("ticketsIntro")}</p>
+        <Field
+          label={t("ticketsUrlLabel")}
+          name="tickets_url"
+          type="url"
+          inputMode="url"
+          maxLength={500}
+          placeholder="https://"
+          defaultValue={values.tickets_url}
+          error={errorFor("tickets_url")}
+        />
+        <TextareaField
+          label={t("ticketsNoteLabel")}
+          name="tickets_note"
+          rows={2}
+          maxLength={300}
+          defaultValue={values.tickets_note}
+          hint={t("ticketsNoteHint")}
+        />
+      </Section>
+
       <Section title={t("registrationTitle")}>
         <p className="-mt-2 text-sm text-ink-soft">{t("registrationIntro")}</p>
+        <TextareaField
+          label={t("exhibitorInfoLabel")}
+          name="exhibitor_info"
+          rows={4}
+          maxLength={3000}
+          defaultValue={values.exhibitor_info}
+          hint={t("exhibitorInfoHint")}
+        />
         <ChoiceCards
           legend={t("accessLabel")}
           name="access"
@@ -333,6 +390,40 @@ export function EventForm({
           defaultValue={values.participant_info}
           hint={t("participantInfoHint")}
         />
+        <EnglishVersion
+          summary={t("englishVersion")}
+          hint={t("englishVersionHint")}
+          open={Boolean(values.participant_info_en)}
+        >
+          <TextareaField
+            label={t("participantInfoEnLabel")}
+            name="participant_info_en"
+            rows={5}
+            maxLength={5000}
+            defaultValue={values.participant_info_en}
+          />
+        </EnglishVersion>
+        <TextareaField
+          label={t("rejectionInfoLabel")}
+          name="rejection_info"
+          rows={4}
+          maxLength={3000}
+          defaultValue={values.rejection_info}
+          hint={t("rejectionInfoHint")}
+        />
+        <EnglishVersion
+          summary={t("englishVersion")}
+          hint={t("englishVersionHint")}
+          open={Boolean(values.rejection_info_en)}
+        >
+          <TextareaField
+            label={t("rejectionInfoEnLabel")}
+            name="rejection_info_en"
+            rows={4}
+            maxLength={3000}
+            defaultValue={values.rejection_info_en}
+          />
+        </EnglishVersion>
       </Section>
 
       <Section title={t("questionsTitle")}>

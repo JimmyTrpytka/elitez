@@ -5,6 +5,7 @@ import type { EventView } from "@/lib/data/events";
 import {
   getMyRegistrationsForEvent,
   getParticipantInfo,
+  participantInfoFor,
   getRegistrationFormContext,
 } from "@/lib/data/registrations";
 import { attendanceWindowOpen, registrationWindow } from "@/lib/registration-window";
@@ -20,9 +21,10 @@ export async function RegistrationBox({ event }: { event: EventView }) {
     getLocale(),
     getRegistrationFormContext(),
   ]);
-  const [mine, participantInfo] = ctx
+  const [mine, participantTexts] = ctx
     ? await Promise.all([getMyRegistrationsForEvent(event.id), getParticipantInfo(event.id)])
     : [[], null];
+  const participantInfo = participantInfoFor(participantTexts, locale);
   const win = registrationWindow(event, ctx?.isVerified ?? false);
   const attendanceOpen = attendanceWindowOpen(event.starts_at, event.confirm_days_before);
   const fmt = (iso: string) => formatDateTime(iso, locale, event.timezone);

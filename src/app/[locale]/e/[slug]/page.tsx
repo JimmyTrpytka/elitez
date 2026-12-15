@@ -74,7 +74,14 @@ async function EventDetail({
   const translated = showOriginal
     ? null
     : await translateTexts(
-        [event.description ?? "", event.program ?? "", event.selection_criteria ?? "", event.rules ?? ""],
+        [
+          event.description ?? "",
+          event.program ?? "",
+          event.selection_criteria ?? "",
+          event.rules ?? "",
+          event.exhibitor_info ?? "",
+          event.tickets_note ?? "",
+        ],
         locale === "en" ? "en" : "cs",
       );
   const anyTranslated = Boolean(translated?.some((x) => x.translated));
@@ -84,6 +91,8 @@ async function EventDetail({
     program: translated?.[1]?.text || event.program,
     selection: translated?.[2]?.text || event.selection_criteria,
     rules: translated?.[3]?.text || event.rules,
+    exhibitor: translated?.[4]?.text || event.exhibitor_info,
+    ticketsNote: translated?.[5]?.text || event.tickets_note,
   };
   const isOrganizer = organizer.some((o) => o.id === event.organizer_id);
   const pendingCount = isOrganizer ? ((await countPendingRegistrations([event.id]))[event.id] ?? 0) : 0;
@@ -256,6 +265,32 @@ async function EventDetail({
             </div>
           ))}
         </dl>
+
+        {event.tickets_url && event.status === "published" ? (
+          <section className="mb-12 flex flex-col gap-4 rounded-card bg-night-soft p-6 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="min-w-0">
+              <p className="font-display text-3xl font-extrabold text-white uppercase">{t("ticketsTitle")}</p>
+              {texts.ticketsNote ? (
+                <p className="mt-1 whitespace-pre-line text-white/75">{texts.ticketsNote}</p>
+              ) : null}
+            </div>
+            <a
+              href={event.tickets_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClasses("primary", "md", "shrink-0")}
+            >
+              {t("ticketsButton")} <span aria-hidden>↗</span>
+            </a>
+          </section>
+        ) : null}
+
+        {texts.exhibitor ? (
+          <section className="mb-6 rounded-card border-l-4 border-accent bg-accent/10 p-6 sm:p-8">
+            <p className="font-display text-2xl font-extrabold text-accent uppercase">{t("exhibitorInfoTitle")}</p>
+            <p className="mt-3 max-w-3xl leading-relaxed whitespace-pre-line text-white">{texts.exhibitor}</p>
+          </section>
+        ) : null}
 
         <Suspense fallback={<div className="mb-12 h-32 rounded-card bg-night-soft" aria-hidden />}>
           <RegistrationBox event={event} />
