@@ -2,11 +2,12 @@ import { utcToZonedLocal } from "@/lib/dates";
 import type { EventRow } from "@/lib/data/events";
 import type { EventFormValues } from "./event-form";
 import type { EventQuestion } from "@/lib/data/questions";
+import type { EventParticipantTexts } from "@/lib/data/registrations";
 
 /** Hodnoty formuláře z uloženého eventu (časy převedené na pražský čas). */
 export function toEventFormValues(
   e: EventRow,
-  participantInfo: string | null = null,
+  texts: EventParticipantTexts | null = null,
   questions: EventQuestion[] = [],
 ): EventFormValues {
   return {
@@ -38,7 +39,13 @@ export function toEventFormValues(
     auto_approve: e.auto_approve,
     hold_decisions: e.hold_decisions,
     confirm_days_before: e.confirm_days_before,
-    participant_info: participantInfo ?? "",
+    participant_info: texts?.body ?? "",
+    participant_info_en: texts?.body_en ?? "",
+    rejection_info: texts?.rejection_body ?? "",
+    rejection_info_en: texts?.rejection_body_en ?? "",
+    tickets_url: e.tickets_url ?? "",
+    tickets_note: e.tickets_note ?? "",
+    exhibitor_info: e.exhibitor_info ?? "",
     questions: questions.map((q) => ({
       id: q.id,
       kind: q.kind,
@@ -85,6 +92,12 @@ export const EMPTY_EVENT_VALUES: EventFormValues = {
   hold_decisions: false,
   confirm_days_before: null,
   participant_info: "",
+  participant_info_en: "",
+  rejection_info: "",
+  rejection_info_en: "",
+  tickets_url: "",
+  tickets_note: "",
+  exhibitor_info: "",
   questions: [],
   social: {},
 };

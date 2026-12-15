@@ -1,21 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { formatEventDates } from "@/lib/dates";
+import { eventDateBadge, formatEventDates } from "@/lib/dates";
 import type { EventView } from "@/lib/data/events";
 import { cn } from "@/lib/cn";
 import { cardRegistrationBadge } from "@/lib/registration-window";
-
-/** Den a měsíc pro „štítek“ s datem, např. 19 / ČVN. */
-function dateParts(iso: string, locale: string, tz: string) {
-  const d = new Date(iso);
-  return {
-    day: new Intl.DateTimeFormat(locale, { timeZone: tz, day: "numeric" }).format(d),
-    month: new Intl.DateTimeFormat(locale, { timeZone: tz, month: "short" })
-      .format(d)
-      .replace(".", "")
-      .toUpperCase(),
-  };
-}
 
 /**
  * Karta eventu ve „výkladním“ stylu: velká fotka přes celou kartu,
@@ -37,7 +25,7 @@ export async function EventCard({
     getTranslations("EventAccess"),
     getLocale(),
   ]);
-  const { day, month } = dateParts(event.starts_at, locale, event.timezone);
+  const { day, month, multiDay } = eventDateBadge(event.starts_at, event.ends_at, locale, event.timezone);
   const cover = size === "lg" ? (event.cover.lg ?? event.cover.md) : event.cover.md;
   const badge = cardRegistrationBadge(event, event.approvedCount);
   const badgeText = !badge
@@ -83,7 +71,7 @@ export async function EventCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
 
       <div className="absolute top-4 left-4 flex flex-col items-center rounded-control bg-accent px-3 py-2 leading-none text-ink">
-        <span className="font-display text-3xl font-extrabold">{day}</span>
+        <span className={cn("font-display font-extrabold", multiDay ? "text-2xl" : "text-3xl")}>{day}</span>
         <span className="mt-0.5 text-[11px] font-bold tracking-[0.15em]">{month}</span>
       </div>
       <div className="absolute top-4 right-4 flex flex-col items-end gap-1.5">

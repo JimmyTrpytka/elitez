@@ -481,20 +481,29 @@ export type Database = {
       }
       event_participant_info: {
         Row: {
-          body: string
+          body: string | null
+          body_en: string | null
           event_id: string
+          rejection_body: string | null
+          rejection_body_en: string | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
-          body: string
+          body?: string | null
+          body_en?: string | null
           event_id: string
+          rejection_body?: string | null
+          rejection_body_en?: string | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
-          body?: string
+          body?: string | null
+          body_en?: string | null
           event_id?: string
+          rejection_body?: string | null
+          rejection_body_en?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -853,6 +862,9 @@ export type Database = {
           verified_head_start_hours: number
           verified_priority: boolean
           website_url: string | null
+          exhibitor_info: string | null
+          tickets_note: string | null
+          tickets_url: string | null
           youtube_url: string | null
         }
         Insert: {
@@ -897,6 +909,9 @@ export type Database = {
           verified_head_start_hours?: number
           verified_priority?: boolean
           website_url?: string | null
+          exhibitor_info?: string | null
+          tickets_note?: string | null
+          tickets_url?: string | null
           youtube_url?: string | null
         }
         Update: {
@@ -941,6 +956,9 @@ export type Database = {
           verified_head_start_hours?: number
           verified_priority?: boolean
           website_url?: string | null
+          exhibitor_info?: string | null
+          tickets_note?: string | null
+          tickets_url?: string | null
           youtube_url?: string | null
         }
         Relationships: [
@@ -2260,11 +2278,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      event_audience: {
-        Args: { p_event: Database["public"]["Tables"]["events"]["Row"] }
-        Returns: string[]
-      }
-      event_email_queue_count: { Args: { p_event_id: string }; Returns: number }
       event_approved_counts: {
         Args: { p_event_ids: string[] }
         Returns: {
@@ -2272,6 +2285,11 @@ export type Database = {
           event_id: string
         }[]
       }
+      event_audience: {
+        Args: { p_event: Database["public"]["Tables"]["events"]["Row"] }
+        Returns: string[]
+      }
+      event_email_queue_count: { Args: { p_event_id: string }; Returns: number }
       event_is_visible: { Args: { p_event_id: string }; Returns: boolean }
       event_media_list: {
         Args: { p_event_id: string }

@@ -19,6 +19,8 @@ export type EmailTemplate =
   | "registration_info_requested"
   | "attendance_confirm_request"
   | "media_request_received"
+  | "media_approved"
+  | "media_rejected"
   | "broadcast"
   | "feedback";
 
@@ -33,6 +35,9 @@ export type EmailPayload = {
   reason?: string | null;
   message?: string | null;
   participant_info?: string | null;
+  participant_info_en?: string | null;
+  rejection_info?: string | null;
+  rejection_info_en?: string | null;
   subject?: string;
   body?: string;
   page?: string;
@@ -115,6 +120,11 @@ export function renderEmail(
   const myUrl = `${site}/${locale}/account/registrations`;
   const vehicle = payload.vehicle ?? "";
   const vars = { name, event: eventTitle, when, vehicle };
+  // Texty pořadatele: anglická verze pro anglicky mluvící příjemce (je-li vyplněná)
+  const pick = (cs?: string | null, en?: string | null) =>
+    (locale === "en" ? en?.trim() || cs?.trim() : cs?.trim() || en?.trim()) || "";
+  const participantInfo = pick(payload.participant_info, payload.participant_info_en);
+  const rejectionInfo = pick(payload.rejection_info, payload.rejection_info_en);
 
   let subject: string;
   let heading: string;
@@ -131,14 +141,14 @@ export function renderEmail(
       subject = t("approved.subject", { event: eventTitle });
       heading = t("approved.heading");
       text = t("approved.body", vars);
-      if (payload.participant_info) text += `\n\n${t("participantInfo")}\n${payload.participant_info}`;
+      if (participantInfo) text += `\n\n${t("participantInfo")}\n${participantInfo}`;
       button = { label: t("buttonEvent"), url: eventUrl };
       break;
     case "registration_promoted":
       subject = t("promoted.subject", { event: eventTitle });
       heading = t("promoted.heading");
       text = t("promoted.body", vars);
-      if (payload.participant_info) text += `\n\n${t("participantInfo")}\n${payload.participant_info}`;
+      if (participantInfo) text += `\n\n${t("participantInfo")}\n${participantInfo}`;
       button = { label: t("buttonEvent"), url: eventUrl };
       break;
     case "attendance_confirm_request":
@@ -160,6 +170,20 @@ export function renderEmail(
       text = t("mediaReceived.body", vars);
       button = { label: t("buttonEvent"), url: eventUrl };
       break;
+    case "media_approved":
+      subject = t("mediaApproved.subject", { event: eventTitle });
+      heading = t("mediaApproved.heading");
+      text = t("mediaApproved.body", vars);
+      if (payload.message) text += `\n\n${t("organizerMessage")}\n${payload.message}`;
+      button = { label: t("buttonEvent"), url: eventUrl };
+      break;
+    case "media_rejected":
+      subject = t("mediaRejected.subject", { event: eventTitle });
+      heading = t("mediaRejected.heading");
+      text = t("mediaRejected.body", vars);
+      if (payload.message) text += `\n\n${t("organizerMessage")}\n${payload.message}`;
+      button = { label: t("buttonEvent"), url: eventUrl };
+      break;
     case "registration_waitlist":
       subject = t("waitlist.subject", { event: eventTitle });
       heading = t("waitlist.heading");
@@ -174,6 +198,7 @@ export function renderEmail(
       text = t("rejected.body", vars);
       text += `\n\n${t("rejected.reason")}: ${tReason(reasonKey ?? "other")}`;
       if (payload.message) text += `\n\n${payload.message}`;
+      if (rejectionInfo) text += `\n\n${rejectionInfo}`;
       break;
     }
     case "feedback":

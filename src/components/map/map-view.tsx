@@ -88,6 +88,9 @@ export function MapView({
       markerRef.current = new lib.Marker({ color: "#0a0a0a" })
         .setLngLat([point.lng, point.lat])
         .addTo(map);
+    // Bod mimo výřez (např. nalezený podle adresy) → posunout mapu k němu
+    if (!map.getBounds().contains([point.lng, point.lat]))
+      map.flyTo({ center: [point.lng, point.lat], zoom: Math.max(map.getZoom(), 14) });
   }, [point]);
 
   return (

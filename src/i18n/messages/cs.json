@@ -505,7 +505,10 @@
     "badgeOpen": "Registrace otevřená",
     "badgeLast": "{left, plural, one {Poslední místo} few {Poslední # místa} other {Posledních # míst}}",
     "badgeFull": "Plno · čekací listina",
-    "badgeSoon": "Registrace od {date}"
+    "badgeSoon": "Registrace od {date}",
+    "ticketsTitle": "Vstupenky",
+    "ticketsButton": "Koupit vstupenky",
+    "exhibitorInfoTitle": "Důležité informace pro vystavovatele"
   },
   "Organizer": {
     "title": "Pořadatel",
@@ -606,7 +609,7 @@
     "venueAddressLabel": "Adresa",
     "countryLabel": "Země",
     "mapLabel": "Bod na mapě",
-    "mapHint": "Klikni do mapy na místo konání.",
+    "mapHint": "Vyplň adresu a klikni na „Najít podle adresy“, nebo klikni přímo do mapy.",
     "mapPicked": "Vybráno: {lat}, {lng}",
     "mapClear": "Odebrat bod",
     "contentTitle": "Program a pravidla",
@@ -655,7 +658,8 @@
       "registrationAfterStart": "Registrace musí otevřít i skončit před začátkem eventu (přihlašovat se dá jen do začátku).",
       "socialInvalid": "Tohle nevypadá jako odkaz ani @jméno.",
       "mediaCapacityInvalid": "Zadej počet míst pro média (1–500), nebo zvol Neomezeně.",
-      "questionsInvalid": "Zkontroluj otázky: každá potřebuje text a výběr aspoň 2 možnosti (nejvýš 20 otázek)."
+      "questionsInvalid": "Zkontroluj otázky: každá potřebuje text a výběr aspoň 2 možnosti (nejvýš 20 otázek).",
+      "ticketsUrlInvalid": "Odkaz na předprodej musí být platná adresa začínající https://."
     },
     "closesHint": "Nepovinné. Bez uzávěrky se lze hlásit až do začátku eventu.",
     "opensHint": "Bez data se zatím nikdo přihlásit nemůže.",
@@ -681,7 +685,25 @@
     "questionsTitle": "Otázky v přihlášce",
     "confirmDaysLabel": "Potvrzení účasti",
     "confirmDaysHint": "Schválení dostanou e-mail „Potvrď, že přijedeš“. Kdo odpoví „Nepřijedu“, uvolní místo pro čekací listinu. Kdo nepotvrdí, uvidíš ho v seznamu.",
-    "confirmDaysOption": "{count, plural, =0 {Nevyžadovat} one {# den před eventem} few {# dny před eventem} other {# dní před eventem}}"
+    "confirmDaysOption": "{count, plural, =0 {Nevyžadovat} one {# den před eventem} few {# dny před eventem} other {# dní před eventem}}",
+    "mapFindByAddress": "📍 Najít podle adresy",
+    "mapSearching": "Hledám…",
+    "mapNotFound": "Adresu se nepodařilo najít. Napiš ji přesněji (ulice, město), nebo klikni přímo do mapy.",
+    "mapFound": "Nalezeno: {place}",
+    "mapCheckGoogle": "Zkontrolovat v Google Mapách",
+    "ticketsTitle": "Vstupenky",
+    "ticketsIntro": "Prodáváte vstupenky jinde (GoOut, Ticketportal…)? Vlož odkaz a na stránce eventu se ukáže tlačítko „Koupit vstupenky“. Bez odkazu se nic nezobrazí.",
+    "ticketsUrlLabel": "Odkaz na předprodej",
+    "ticketsNoteLabel": "Popisek ke vstupenkám",
+    "ticketsNoteHint": "Nepovinné, např. „Vstupenky budou k dispozici i na místě.“ (nejvýš 300 znaků)",
+    "exhibitorInfoLabel": "Důležité informace pro vystavovatele",
+    "exhibitorInfoHint": "Ukáže se zvýrazněně na stránce eventu i ve formuláři přihlášky – ještě PŘED odesláním. Např. „S autem je nutné přijet už v pátek, nelze přijet jen na jeden den.“ Nepovinné.",
+    "englishVersion": "Anglická verze (nepovinné)",
+    "englishVersionHint": "Kdo má web v angličtině, dostane tento text. Když ho nevyplníš, dostane českou verzi.",
+    "participantInfoEnLabel": "Informace pro schválené – anglicky",
+    "rejectionInfoLabel": "Text pro zamítnuté přihlášky",
+    "rejectionInfoHint": "Přidá se do e-mailu o zamítnutí, např. „Děkujeme za zájem, zkus to příště.“ Nepovinné.",
+    "rejectionInfoEnLabel": "Text pro zamítnuté – anglicky"
   },
   "RegistrationStatus": {
     "pending": "Čeká na schválení",
@@ -930,7 +952,18 @@
       "subject": "Žádost o akreditaci odeslána – {event}",
       "heading": "Žádost o akreditaci je odeslaná",
       "body": "Ahoj {name},\n\ntvoje žádost o akreditaci médií na {event} ({when}) dorazila k pořadateli. Jakmile rozhodne, dáme ti vědět.\n\nŽádost najdeš a případně zrušíš v sekci Moje registrace."
-    }
+    },
+    "mediaApproved": {
+      "subject": "Akreditace schválena – {event}",
+      "heading": "Máš akreditaci!",
+      "body": "Ahoj {name},\n\npořadatel schválil tvou akreditaci médií na {event} ({when}). Na místě se prokaž svým profilem ELITEZ. Fotky a videa z akce pak můžeš přidat do svého portfolia a označit je k eventu.\n\nTento e-mail je jen pro média – nejsou v něm pokyny pro vystavovatele aut."
+    },
+    "mediaRejected": {
+      "subject": "Akreditace – {event}",
+      "heading": "Tentokrát bez akreditace",
+      "body": "Ahoj {name},\n\npořadatel tentokrát nepotvrdil tvou akreditaci médií na {event} ({when}). Děkujeme za zájem a budeme rádi, když to zkusíš příště."
+    },
+    "organizerMessage": "Zpráva od pořadatele:"
   },
   "Notifications": {
     "title": "Upozornění",
