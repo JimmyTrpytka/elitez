@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { PageShell } from "@/components/page-shell";
 import { RoleToggles } from "@/components/admin/role-toggles";
+import { UserModeration } from "@/components/admin/moderation-buttons";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { textLinkClass } from "@/components/auth/auth-shell";
@@ -98,6 +99,11 @@ async function UsersList({
                     {t("private")}
                   </span>
                 ) : null}
+                {u.banned_at ? (
+                  <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-semibold text-white">
+                    {t("banned")}
+                  </span>
+                ) : null}
                 {!u.email_confirmed ? (
                   <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
                     {t("unconfirmed")}
@@ -115,14 +121,29 @@ async function UsersList({
                 {t("vehicles", { count: Number(u.vehicle_count) })}
                 {u.organizer_status === "suspended" ? ` · ${t("organizerSuspended")}` : ""}
               </p>
+              {u.banned_at ? (
+                <p className="mt-0.5 text-xs text-danger">
+                  {t("bannedAt", { date: formatDateTime(u.banned_at, locale) })}
+                  {u.banned_reason ? ` – ${u.banned_reason}` : ""}
+                </p>
+              ) : null}
             </div>
-            <RoleToggles
-              userId={u.id}
-              isAdmin={u.role === "admin"}
-              isOrganizer={u.organizer_status === "approved"}
-              isVerified={Boolean(u.verified_at)}
-              isSelf={u.id === auth.user?.id}
-            />
+            <div className="flex flex-col gap-3 sm:items-end">
+              <RoleToggles
+                userId={u.id}
+                isAdmin={u.role === "admin"}
+                isOrganizer={u.organizer_status === "approved"}
+                isVerified={Boolean(u.verified_at)}
+                isSelf={u.id === auth.user?.id}
+              />
+              <UserModeration
+                userId={u.id}
+                name={u.display_name ?? u.username ?? u.email}
+                banned={Boolean(u.banned_at)}
+                isAdmin={u.role === "admin"}
+                isSelf={u.id === auth.user?.id}
+              />
+            </div>
           </li>
         ))}
       </ul>

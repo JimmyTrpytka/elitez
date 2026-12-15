@@ -238,3 +238,9 @@ Vlastník projektu **není programátor**. Proto:
 - Editor zón `ZonesEditor` → `zones_json` → `parseZonesJson` (`src/lib/zones-parse.ts`, testy) → synchronizace v `saveEvent` (zónu s přihláškami nejde smazat → `zoneInUse`). Data `src/lib/data/zones.ts`, UI pořadatele `RegistrationZone`, člen `ZoneOffer`.
 - Supabase vnoření `event_zones` z `event_registrations` je dvojí (zone_id, offered_zone_id) → vždy `event_zones!event_registrations_zone_id_fkey(...)`.
 
+## Technické poznámky (nástroje admina – SPEC 5.1m)
+- Ban: `profiles.banned_at` / `banned_reason` / `visibility_before_ban` (uživatel nemá právo UPDATE). `admin_set_banned` přepne profil na soukromý (trigger `profiles_keep_ban_private` nedovolí zveřejnit); přihlášení blokuje server přes Auth (`ban_duration`, `src/lib/admin/moderation.ts`). Admina ani sebe zabanovat nejde.
+- `admin_delete_user` (ne admin, ne sebe, ne pořadatel s eventy → `user_has_events`; napřed smaže přihlášky, pak `auth.users` kaskádou), `admin_delete_event`, přehledy `admin_list_events`, `admin_list_organizers`. Pořadatele maže stávající `delete_organizer`.
+- Úložiště po smazání čistí server admin klíčem (`removeFolder` – rekurzivně podle složek `{user_id}`, `{vehicle_id}`, `{event_id}`, `{crew_id}`, `{organizer_id}`). Databáze soubory v úložišti sama nesmaže.
+- UI: `src/components/admin/moderation-buttons.tsx` (dvoukrokové potvrzení), stránky `/admin/events`, `/admin/organizers`, ban/smazání v `/admin/users`.
+

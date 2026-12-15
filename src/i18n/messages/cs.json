@@ -208,7 +208,9 @@
     "adminCrews": "Crew ke schválení",
     "adminCrewsPending": "{count, plural, one {# čeká} few {# čekají} many {# čeká} other {# čeká}} na schválení",
     "portfolio": "Portfolio",
-    "portfolioMeta": "Fotky a videa na profilu"
+    "portfolioMeta": "Fotky a videa na profilu",
+    "adminEvents": "Eventy (správa)",
+    "adminOrganizers": "Pořadatelé (správa)"
   },
   "Profile": {
     "editTitle": "Upravit profil",
@@ -1379,7 +1381,9 @@
       "generic": "Změna se nepovedla. Zkus to prosím znovu."
     },
     "confirmGrantVerified": "Udělit tomuto členovi status Verified? Bude moct mimo jiné zakládat crew.",
-    "confirmRevokeVerified": "Odebrat tomuto členovi status Verified?"
+    "confirmRevokeVerified": "Odebrat tomuto členovi status Verified?",
+    "banned": "Zablokovaný",
+    "bannedAt": "Zablokován(a) {date}"
   },
   "Social": {
     "turboCount": "{count, plural, one {# turbo} few {# turba} many {# turba} other {# turb}}",
@@ -2241,5 +2245,44 @@
     "unmarkPaid": "Zrušit označení platby",
     "filterLabel": "Filtr podle zóny",
     "allZones": "Všechny zóny"
+  },
+  "AdminModeration": {
+    "backToAccount": "← Zpět na můj účet",
+    "cancel": "Zrušit",
+    "ban": "Zablokovat",
+    "unban": "Zrušit blokaci",
+    "banQuestion": "Zablokovat {name}? Nebude se moct přihlásit (do hodiny ho odhlásí i z otevřeného prohlížeče) a jeho profil, garáž, auta, sny a portfolio zmizí z webu. Nic se nemaže, blokaci jde zrušit.",
+    "banReasonPlaceholder": "Důvod (nepovinné, uvidí jen admini)",
+    "banConfirm": "Zablokovat",
+    "deleteUser": "Smazat účet",
+    "deleteUserQuestion": "Smazat účet {name} NATRVALO? Zmizí profil, garáž, auta, fotky, sny, portfolio, přihlášky, turba i crew, které založil(a). Nejde vrátit.",
+    "deleteUserConfirm": "Ano, smazat natrvalo",
+    "eventsTitle": "Eventy – správa",
+    "eventsIntro": "Všechny eventy včetně konceptů. Smazání je natrvalo – zmizí i přihlášky, galerie a upozornění. Když event jen nemá být vidět, stačí ho pořadatelem zrušit.",
+    "registrations": "{count, plural, =0 {bez přihlášek} one {# přihláška} few {# přihlášky} other {# přihlášek}}",
+    "deleteEvent": "Smazat event",
+    "deleteEventQuestion": "Smazat „{title}“ NATRVALO? {count, plural, =0 {Nemá žádné přihlášky.} one {Smaže se i # přihláška.} few {Smažou se i # přihlášky.} other {Smaže se i # přihlášek.}} Nejde vrátit.",
+    "deleteEventConfirm": "Ano, smazat event",
+    "organizersTitle": "Pořadatelé – správa",
+    "organizersIntro": "Pořadatele jde smazat, jen když nemá žádné eventy (jinak nejdřív smaž eventy).",
+    "crewOrganizer": "Crew",
+    "personOrganizer": "Osoba",
+    "organizerSuspended": "pozastavený",
+    "events": "{count, plural, =0 {bez eventů} one {# event} few {# eventy} other {# eventů}}",
+    "deleteOrganizer": "Smazat pořadatele",
+    "deleteOrganizerQuestion": "Smazat pořadatele {name} natrvalo? Zmizí profil pořadatele, logo, sezóny i sledující.",
+    "deleteOrganizerConfirm": "Ano, smazat",
+    "organizerHasEvents": "Má {count, plural, one {# event} few {# eventy} other {# eventů}} – nejde smazat",
+    "errors": {
+      "not_allowed": "K této akci nemáš oprávnění.",
+      "cannot_ban_self": "Sám sebe zablokovat nemůžeš.",
+      "cannot_delete_self": "Sám sebe smazat nemůžeš.",
+      "user_is_admin": "Administrátora nejde zablokovat ani smazat. Nejdřív mu odeber roli administrátora.",
+      "user_has_events": "Uživatel je pořadatelem eventů (sám nebo přes svou crew). Nejdřív smaž nebo předej jeho eventy.",
+      "has_events": "Pořadatel má eventy – nejdřív je smaž.",
+      "not_found": "Už neexistuje (možná to už někdo smazal).",
+      "no_service_key": "Na serveru chybí tajný klíč Supabase, akce nejde provést.",
+      "generic": "Nepovedlo se. Zkus to prosím znovu."
+    }
   }
 }

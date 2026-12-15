@@ -224,6 +224,13 @@ Cíl: registrace na Trojhalí (stovky přihlášek, výběr ~200 aut) musí být
 - **Texty zóny:** u každé zóny „text po schválení“ a „text po zaplacení“ (+ anglicky); vkládají se automaticky do e-mailů. Text zóny vidí jen pořadatel a schválení v té zóně.
 - Export CSV má sloupce Zóna a Zaplaceno, tisková sestava ukazuje zónu.
 
+### 5.1m Nástroje admina (rozhodnuto 15. 12. 2026)
+- **Smazat event** natrvalo (i s přihláškami, galerií, zónami a obrázky) smí **jen admin** – stránka `/admin/events` (vidí všechny eventy včetně konceptů). Pořadatel dál maže jen koncepty, ostatní eventy ruší.
+- **Smazat pořadatele** smí admin u kteréhokoli pořadatele, **jen když nemá eventy** – stránka `/admin/organizers`.
+- **Ban uživatele** (vratný): nepřihlásí se a jeho profil se přepne na soukromý → z webu zmizí garáž, auta, sny, portfolio. Nic se nemaže; zrušením banu se vrátí původní viditelnost. Volitelný důvod vidí jen admini.
+- **Smazání účtu** (nevratné): účet a všechna jeho data včetně fotek. Nejde u admina ani u pořadatele s eventy (sám nebo přes crew, kterou založil).
+- Mazání jednotlivých věcí (fotka, auto, portfolio, sen) adminem zatím ne.
+
 ### 5.2 Ticketing
 **Ve v1 není.** Registrace je jen žádost o účast. Vstupné se řeší mimo aplikaci (jako dosud).
 **Odkaz na předprodej (rozhodnuto 15. 12. 2026):** pořadatel může u eventu vyplnit odkaz na prodej vstupenek u jiné služby (GoOut, Ticketportal…) a krátký popisek; na stránce eventu se ukáže tlačítko „Koupit vstupenky“. Peníze přes ELITEZ nejdou. Vlastní prodej případně později (po ostré zkoušce registrací).

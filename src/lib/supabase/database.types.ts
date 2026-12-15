@@ -1499,6 +1499,8 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null
+          banned_at: string | null
+          banned_reason: string | null
           bio: string | null
           city: string | null
           country: string | null
@@ -1520,11 +1522,14 @@ export type Database = {
           username: string | null
           verified_at: string | null
           visibility: Database["public"]["Enums"]["visibility"]
+          visibility_before_ban: Database["public"]["Enums"]["visibility"] | null
           website_url: string | null
           youtube_url: string | null
         }
         Insert: {
           avatar_path?: string | null
+          banned_at?: string | null
+          banned_reason?: string | null
           bio?: string | null
           city?: string | null
           country?: string | null
@@ -1546,11 +1551,14 @@ export type Database = {
           username?: string | null
           verified_at?: string | null
           visibility?: Database["public"]["Enums"]["visibility"]
+          visibility_before_ban?: Database["public"]["Enums"]["visibility"] | null
           website_url?: string | null
           youtube_url?: string | null
         }
         Update: {
           avatar_path?: string | null
+          banned_at?: string | null
+          banned_reason?: string | null
           bio?: string | null
           city?: string | null
           country?: string | null
@@ -1572,6 +1580,7 @@ export type Database = {
           username?: string | null
           verified_at?: string | null
           visibility?: Database["public"]["Enums"]["visibility"]
+          visibility_before_ban?: Database["public"]["Enums"]["visibility"] | null
           website_url?: string | null
           youtube_url?: string | null
         }
@@ -1987,6 +1996,8 @@ export type Database = {
       admin_list_users: {
         Args: { p_limit?: number; p_search?: string }
         Returns: {
+          banned_at: string
+          banned_reason: string
           created_at: string
           display_name: string
           email: string
@@ -2002,12 +2013,44 @@ export type Database = {
           visibility: Database["public"]["Enums"]["visibility"]
         }[]
       }
+      admin_delete_event: { Args: { p_event_id: string }; Returns: undefined }
+      admin_delete_user: { Args: { p_user_id: string }; Returns: undefined }
+      admin_list_events: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          organizer_name: string
+          registrations: number
+          slug: string
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          title: string
+        }[]
+      }
+      admin_list_organizers: {
+        Args: never
+        Returns: {
+          created_at: string
+          events: number
+          id: string
+          is_crew: boolean
+          name: string
+          owner_username: string
+          slug: string
+          status: Database["public"]["Enums"]["organizer_status"]
+        }[]
+      }
       admin_revoke_badge: {
         Args: { p_user_badge_id: string }
         Returns: undefined
       }
       admin_set_admin: {
         Args: { p_enabled: boolean; p_user_id: string }
+        Returns: undefined
+      }
+      admin_set_banned: {
+        Args: { p_banned: boolean; p_reason?: string; p_user_id: string }
         Returns: undefined
       }
       admin_set_crew_organizer: {
