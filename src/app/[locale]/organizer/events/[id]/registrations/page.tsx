@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { textLinkClass } from "@/components/auth/auth-shell";
 import { cn } from "@/lib/cn";
 import { attendanceWindowOpen } from "@/lib/registration-window";
+import { getEventZonesWithCounts } from "@/lib/data/zones";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Applications");
@@ -56,8 +57,9 @@ async function RegistrationsContent({
   searchParams: PageProps<"/[locale]/organizer/events/[id]/registrations">["searchParams"];
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const [t, tStatus, tCat, locale, organizer] = await Promise.all([
+  const [t, tZones, tStatus, tCat, locale, organizer] = await Promise.all([
     getTranslations("Applications"),
+    getTranslations("Zones"),
     getTranslations("RegistrationStatus"),
     getTranslations("Vehicle"),
     getLocale(),
@@ -73,11 +75,14 @@ async function RegistrationsContent({
       : "pending";
   const verifiedOnly = sp.verified === "1";
   const sort: RegistrationSort = sp.sort === "rating" ? "rating" : "time";
+  const zones = await getEventZonesWithCounts(event.id);
+  const zoneId = typeof sp.zone === "string" && zones.some((z) => z.id === sp.zone) ? sp.zone : undefined;
   const { rows, counts, drafts } = await listEventRegistrations(event.id, {
     status,
     verifiedOnly,
     verifiedFirst: event.verified_priority,
     sort,
+    zoneId,
   });
 
   // Potvrzení účasti: počítá se ze všech skutečně schválených (bez ohledu na filtr)
@@ -94,14 +99,20 @@ async function RegistrationsContent({
     (r) => r.status === "approved" && r.attendance_confirmed_at,
   ).length;
 
-  const query = (s: RegistrationStatus | "all", v: boolean, so: RegistrationSort) => ({
+  const query = (s: RegistrationStatus | "all", v: boolean, so: RegistrationSort, z: string | undefined = zoneId) => ({
     status: s,
     ...(v ? { verified: "1" } : {}),
     ...(so === "rating" ? { sort: "rating" } : {}),
+    ...(z ? { zone: z } : {}),
   });
-  const filterHref = (s: RegistrationStatus | "all", v: boolean, so: RegistrationSort = sort) => ({
+  const filterHref = (
+    s: RegistrationStatus | "all",
+    v: boolean,
+    so: RegistrationSort = sort,
+    z: string | undefined = zoneId,
+  ) => ({
     pathname: `/organizer/events/${event.id}/registrations`,
-    query: query(s, v, so),
+    query: query(s, v, so, z),
   });
 
   return (
@@ -131,6 +142,36 @@ async function RegistrationsContent({
           </p>
         ) : null}
       </div>
+
+      {zones.length ? (
+        <nav className="mb-4 flex flex-wrap gap-2" aria-label={tZones("filterLabel")}>
+          <Link
+            href={filterHref(status, verifiedOnly, sort, "")}
+            aria-current={!zoneId ? "page" : undefined}
+            className={cn(
+              "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+              !zoneId ? "bg-ink text-white" : "bg-muted text-ink hover:bg-line",
+            )}
+          >
+            {tZones("allZones")}
+          </Link>
+          {zones.map((z) => (
+            <Link
+              key={z.id}
+              href={filterHref(status, verifiedOnly, sort, z.id)}
+              aria-current={zoneId === z.id ? "page" : undefined}
+              className={cn(
+                "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                zoneId === z.id ? "bg-ink text-white" : "bg-muted text-ink hover:bg-line",
+              )}
+            >
+              {z.name} · {z.approved}
+              {z.capacity !== null ? `/${z.capacity}` : ""}
+              {z.waitlist ? ` (+${z.waitlist})` : ""}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
 
       <nav className="mb-6 flex flex-wrap gap-2" aria-label={t("filtersLabel")}>
         {FILTERS.map((f) => {
@@ -209,6 +250,21 @@ async function RegistrationsContent({
                       {r.draftStatus ? (
                         <span className="text-xs font-semibold text-subtle">{t("draftBadge")}</span>
                       ) : null}
+                      {event.payment_required && r.status === "approved" ? (
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-xs font-semibold",
+                            r.paid_at ? "bg-success-soft text-success" : "bg-accent text-ink",
+                          )}
+                        >
+                          {r.paid_at ? tZones("paidBadge") : tZones("awaitingPaymentBadge")}
+                        </span>
+                      ) : null}
+                      {r.offered_zone_id && (r.status === "pending" || r.status === "waitlist") ? (
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-ink">
+                          {tZones("offerPendingBadge")}
+                        </span>
+                      ) : null}
                       {confirmOpen && r.status === "approved" ? (
                         <span
                           className={cn(
@@ -232,7 +288,7 @@ async function RegistrationsContent({
                     </span>
                   </div>
                   <p className="text-sm text-subtle">
-                    {[r.vehicle?.year, r.vehicle ? tCat(`categories.${r.vehicle.category}`) : null]
+                    {[r.zone?.name, r.vehicle?.year, r.vehicle ? tCat(`categories.${r.vehicle.category}`) : null]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>

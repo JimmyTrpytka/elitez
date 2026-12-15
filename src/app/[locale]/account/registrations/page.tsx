@@ -14,6 +14,7 @@ import { Alert } from "@/components/ui/alert";
 import { buttonClasses } from "@/components/ui/button";
 import { textLinkClass } from "@/components/auth/auth-shell";
 import { MyMediaRequests } from "@/components/media/my-media-requests";
+import { ZoneOffer } from "@/components/registrations/zone-offer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("MyRegistrations");
@@ -49,8 +50,9 @@ async function MyRegistrationsList({
 }: {
   searchParams: PageProps<"/[locale]/account/registrations">["searchParams"];
 }) {
-  const [t, tReasons, locale, { sent }, registrations] = await Promise.all([
+  const [t, tZones, tReasons, locale, { sent }, registrations] = await Promise.all([
     getTranslations("MyRegistrations"),
+    getTranslations("Zones"),
     getTranslations("RejectionReason"),
     getLocale(),
     searchParams,
@@ -91,11 +93,39 @@ async function MyRegistrationsList({
                         ? formatEventDates(r.event.starts_at, r.event.ends_at, locale, r.event.timezone)
                         : ""}
                       {r.vehicle ? ` · ${r.vehicle.make} ${r.vehicle.model}` : ""}
+                      {r.zone ? ` · ${r.zone.name}` : ""}
                     </p>
                   </div>
-                  <RegistrationStatusBadge status={r.status} />
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    <RegistrationStatusBadge status={r.status} />
+                    {r.status === "approved" && r.event?.payment_required ? (
+                      r.paid_at ? (
+                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
+                          {tZones("paidBadge")}
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-ink">
+                          {tZones("awaitingPaymentBadge")}
+                        </span>
+                      )
+                    ) : null}
+                  </div>
                 </div>
-                <p className="text-sm text-ink-soft">{t(`statusText.${r.status}`)}</p>
+                <p className="text-sm text-ink-soft">
+                  {r.status === "approved" && r.event?.payment_required
+                    ? r.paid_at
+                      ? tZones("paidText")
+                      : tZones("awaitingPaymentText")
+                    : t(`statusText.${r.status}`)}
+                </p>
+                {r.offered_zone && (r.status === "pending" || r.status === "waitlist") && r.canEdit ? (
+                  <ZoneOffer
+                    registrationId={r.id}
+                    zone={r.zone?.name ?? null}
+                    offeredZone={r.offered_zone.name}
+                    message={r.offer_message}
+                  />
+                ) : null}
                 {r.status === "rejected" ? (
                   <div className="rounded-control bg-muted px-4 py-3 text-sm text-ink-soft">
                     <p className="font-semibold text-ink">

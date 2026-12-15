@@ -101,6 +101,40 @@ describe("e-maily", () => {
     expect(escapeHtml('"a" & <b>')).toBe("&quot;a&quot; &amp; &lt;b&gt;");
   });
 
+  it("schválení se zónou a platbou: zóna, pokyny k platbě, text zóny (anglicky pro en)", () => {
+    const base = {
+      ...payload,
+      zone: "Hala",
+      zone_info: "Vjezd branou B.",
+      zone_info_en: "Enter through gate B.",
+      payment_required: true,
+      payment_info: "Účet 123/0100, 500 Kč",
+      payment_info_en: "Account 123/0100, CZK 500",
+    };
+    const cs = renderEmail("registration_approved", "cs", base);
+    expect(cs.text).toContain("Zóna: Hala");
+    expect(cs.text).toContain("Účet 123/0100, 500 Kč");
+    expect(cs.text).toContain("Vjezd branou B.");
+    const en = renderEmail("registration_approved", "en", base);
+    expect(en.text).toContain("Account 123/0100, CZK 500");
+    expect(en.text).toContain("Enter through gate B.");
+    const free = renderEmail("registration_approved", "cs", { ...base, payment_required: false });
+    expect(free.text).not.toContain("Účet 123/0100");
+  });
+
+  it("nabídka jiné zóny a potvrzení platby", () => {
+    const offer = renderEmail("registration_zone_offered", "cs", {
+      ...payload,
+      offered_zone: "Venku",
+      message: "Hala je plná.",
+    });
+    expect(offer.text).toContain("Venku");
+    expect(offer.text).toContain("Hala je plná.");
+    const paid = renderEmail("registration_paid", "cs", { ...payload, zone: "Hala", zone_info: "Stavba od 7:00." });
+    expect(paid.subject).toContain("Potvrzeno");
+    expect(paid.text).toContain("Stavba od 7:00.");
+  });
+
   it("doplní {jmeno} a {event}", () => {
     expect(fillPlaceholders("Ahoj {jmeno} na {event}", "Eva", "Sraz")).toBe("Ahoj Eva na Sraz");
   });

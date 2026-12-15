@@ -20,6 +20,8 @@ import { PageShell } from "@/components/page-shell";
 import { Avatar } from "@/components/avatar";
 import { RegistrationDecision } from "@/components/organizer/registration-decision";
 import { RegistrationNote } from "@/components/organizer/registration-note";
+import { RegistrationZone } from "@/components/organizer/registration-zone";
+import { getEventZonesWithCounts } from "@/lib/data/zones";
 import { RegistrationStatusBadge } from "@/components/registrations/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { PhotoGrid } from "@/components/lightbox";
@@ -88,21 +90,31 @@ async function RegistrationDetailContent({
       : "pending";
   const verifiedOnly = sp.verified === "1";
   const sort: RegistrationSort = sp.sort === "rating" ? "rating" : "time";
+  const zoneFilter =
+    typeof sp.zone === "string" && /^[0-9a-f-]{36}$/i.test(sp.zone) ? sp.zone : undefined;
   const listQuery = {
     status,
     ...(verifiedOnly ? { verified: "1" } : {}),
     ...(sort === "rating" ? { sort: "rating" } : {}),
+    ...(zoneFilter ? { zone: zoneFilter } : {}),
   };
-  const [{ rows: order }, questions] = await Promise.all([
+  const [{ rows: order }, questions, zones] = await Promise.all([
     listEventRegistrations(event.id, {
       status,
       verifiedOnly,
       verifiedFirst: event.verified_priority,
       sort,
       withCovers: false,
+      zoneId: zoneFilter,
     }),
     getEventQuestions(event.id),
+    getEventZonesWithCounts(event.id),
   ]);
+  const zoneChoices = zones.map((z) => ({
+    id: z.id,
+    name: z.name,
+    left: z.capacity === null ? null : Math.max(0, z.capacity - z.approved),
+  }));
   const answers = (reg.answers ?? {}) as Record<string, unknown>;
   const index = order.findIndex((r) => r.id === reg.id);
   const others = order.filter((r) => r.id !== reg.id);
@@ -204,6 +216,21 @@ async function RegistrationDetailContent({
                   ? t("attendanceWaiting")
                   : t("attendanceNotYet", { count: event.confirm_days_before })}
             </p>
+          ) : null}
+          {zones.length || event.payment_required ? (
+            <div className="mb-5 border-b border-line pb-5">
+              <RegistrationZone
+                key={reg.id}
+                registrationId={reg.id}
+                status={reg.status}
+                zoneId={reg.zone_id}
+                offeredZoneId={reg.offered_zone_id}
+                offerMessage={reg.offer_message}
+                zones={zoneChoices}
+                paymentRequired={event.payment_required}
+                paidAt={reg.paid_at}
+              />
+            </div>
           ) : null}
           <RegistrationDecision
             key={reg.id}

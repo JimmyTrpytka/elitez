@@ -659,7 +659,10 @@
       "socialInvalid": "This doesn't look like a link or @name.",
       "mediaCapacityInvalid": "Enter the number of media spots (1–500) or choose Unlimited.",
       "questionsInvalid": "Check the questions: each needs a text and a choice needs at least 2 options (max 20 questions).",
-      "ticketsUrlInvalid": "The ticket link must be a valid address starting with https://."
+      "ticketsUrlInvalid": "The ticket link must be a valid address starting with https://.",
+      "zonesInvalid": "Check the zones: each needs a unique name and a limit of 1–10,000 or empty.",
+      "zoneInUse": "A zone with registrations can't be removed. Move those registrations to another zone first.",
+      "paymentInfoRequired": "Fill in the payment instructions (approved members get them by email)."
     },
     "closesHint": "Optional. Without a deadline people can register until the event starts.",
     "opensHint": "Without a date nobody can register yet.",
@@ -703,7 +706,14 @@
     "participantInfoEnLabel": "Info for approved participants – English",
     "rejectionInfoLabel": "Text for rejected applications",
     "rejectionInfoHint": "Added to the rejection email, e.g. “Thanks for your interest, try again next time.” Optional.",
-    "rejectionInfoEnLabel": "Text for rejected – English"
+    "rejectionInfoEnLabel": "Text for rejected – English",
+    "zonesTitle": "Zones (hall, outdoor…)",
+    "paymentTitle": "Participation fee",
+    "paymentRequiredLabel": "Participation requires payment",
+    "paymentRequiredHint": "Approved members get payment instructions by email. Money doesn't go through ELITEZ – confirm the payment on the application with “Paid – confirm” and the member gets a confirmation.",
+    "paymentInfoLabel": "Payment instructions",
+    "paymentInfoHint": "Account number, amount, reference, deadline… Only approved members see it.",
+    "paymentInfoEnLabel": "Payment instructions in English"
   },
   "RegistrationStatus": {
     "pending": "Awaiting approval",
@@ -767,7 +777,10 @@
     "noPhotosWarning": "The car has no photos. Without photos the organizer can hardly judge it – we recommend adding some first.",
     "minPhotosNote": "The organizer wants at least {min, plural, one {# photo} other {# photos}} of the car to judge it.",
     "participantInfoTitle": "Info for participants",
-    "participantInfoHint": "Only approved participants and the organizer can see this."
+    "participantInfoHint": "Only approved participants and the organizer can see this.",
+    "zoneLabel": "Where are you applying",
+    "zoneLeft": "{count, plural, one {# spot} other {# spots}} left",
+    "zoneFull": "Full – your application goes to the waitlist"
   },
   "RegistrationErrors": {
     "not_signed_in": "You are not signed in.",
@@ -796,7 +809,13 @@
     "answer_required": "Please answer the required questions.",
     "answers_invalid": "Check your answers (number, choice).",
     "message_required": "Please write a message.",
-    "confirm_not_open": "Attendance confirmation isn't open now."
+    "confirm_not_open": "Attendance confirmation isn't open now.",
+    "zone_required": "Pick the zone you're applying for.",
+    "zone_invalid": "This zone doesn't exist for the event.",
+    "zone_full": "The zone is full. Free up a spot or choose another.",
+    "not_offerable": "Another zone can only be offered to a pending or waitlisted application.",
+    "no_offer": "The offer is no longer valid.",
+    "not_approved": "Payment can only be confirmed for an approved application."
   },
   "MyRegistrations": {
     "title": "My registrations",
@@ -963,7 +982,20 @@
       "heading": "No accreditation this time",
       "body": "Hi {name},\n\nthe organizer didn't confirm your media accreditation for {event} ({when}) this time. Thanks for your interest – feel free to try again next time."
     },
-    "organizerMessage": "Message from the organizer:"
+    "organizerMessage": "Message from the organizer:",
+    "zoneLine": "Zone: {zone}",
+    "paymentRequired": "Participation must be paid. Payment instructions:",
+    "zoneOffered": {
+      "subject": "Spot offer – {event}",
+      "heading": "The organizer offers you another spot",
+      "body": "Hi {name},\n\nthe organizer of {event} ({when}) offers you a spot in {zone} for your application with {vehicle}. Accept or decline in My registrations. If you accept, the application is approved right away.",
+      "button": "Answer the offer"
+    },
+    "paid": {
+      "subject": "Confirmed – {event}",
+      "heading": "Payment received, you're confirmed",
+      "body": "Hi {name},\n\nthe organizer confirmed your payment for {event} ({when}) with {vehicle}. Your participation is confirmed – see you there!"
+    }
   },
   "Notifications": {
     "title": "Notifications",
@@ -1092,6 +1124,20 @@
       "media_requested": {
         "title": "New accreditation request",
         "text": "{name} is requesting media accreditation for {event}."
+      },
+      "registration_zone_offered": {
+        "title": "Another spot offered",
+        "text": "The organizer of {event} offers you a spot in {zone}. Accept or decline in My registrations."
+      },
+      "registration_paid": {
+        "title": "Payment confirmed",
+        "text": "Your participation in {event} with {vehicle} is confirmed."
+      },
+      "registration_offer_answered": {
+        "acceptedTitle": "Offer accepted",
+        "acceptedText": "{name} accepted a spot in {zone} at {event}. The application is approved.",
+        "declinedTitle": "Offer declined",
+        "declinedText": "{name} declined a spot in {zone} at {event}. The application is rejected."
       }
     },
     "openVehicle": "View car",
@@ -1194,7 +1240,9 @@
     "print": "Print / Save as PDF",
     "approvedCount": "{count, plural, one {# approved vehicle} other {# approved vehicles}}",
     "printEmpty": "No approved vehicles yet.",
-    "colAttendance": "Attendance confirmed"
+    "colAttendance": "Attendance confirmed",
+    "colZone": "Zone",
+    "colPaid": "Paid"
   },
   "Beta": {
     "label": "Test version",
@@ -2145,5 +2193,53 @@
     "back": "Back",
     "yes": "I'm coming",
     "no": "Not coming"
+  },
+  "Zones": {
+    "editorIntro": "Split spots into zones (e.g. Hall, Outdoor). Each can have its own limit – when full, new applications go to that zone's waitlist. The event's total capacity still applies. Without zones, the choice isn't shown.",
+    "nameLabel": "Zone name",
+    "namePlaceholder": "e.g. Hall",
+    "capacityLabel": "Vehicle limit",
+    "capacityPlaceholder": "no limit",
+    "textsSummary": "Email texts for this zone",
+    "approvedLabel": "Text after approval",
+    "approvedPlaceholder": "E.g. when and where to enter the hall…",
+    "approvedEnLabel": "Text after approval in English",
+    "paidLabel": "Text after payment",
+    "paidPlaceholder": "E.g. what to show at the entrance, setup time…",
+    "paidEnLabel": "Text after payment in English",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove zone",
+    "add": "+ Add zone",
+    "chipLeft": "{count} left",
+    "chipFull": "full",
+    "zoneInfoTitle": "{zone} – info",
+    "paymentTitle": "Awaiting payment",
+    "paymentHint": "Your application is approved. The organizer confirms your participation once the payment arrives.",
+    "paidBadge": "Paid",
+    "awaitingPaymentBadge": "Awaiting payment",
+    "paidText": "Confirmed – payment received. See you there!",
+    "awaitingPaymentText": "Approved. Please pay as instructed – the organizer confirms once the payment arrives.",
+    "offerTitle": "The organizer offers you a spot: {to}",
+    "offerTitleFrom": "The organizer offers you a spot in {to} instead of {from}",
+    "offerHint": "If you accept, the application moves and is approved right away. If you decline, it's rejected.",
+    "accept": "Accept – {zone}",
+    "decline": "Decline",
+    "declineConfirmText": "Really decline? The application will be rejected.",
+    "declineConfirm": "Yes, decline",
+    "zoneOfRegistration": "Zone",
+    "offerOpen": "Offer another zone…",
+    "offerZoneLabel": "Offer zone",
+    "offerMessagePlaceholder": "Message to the member (optional), e.g. “The hall is full, but we have a spot outside by the entrance.”",
+    "offerExplain": "The member gets an email and Accept / Decline buttons in My registrations.",
+    "offerSend": "Send offer",
+    "offerCancel": "Cancel",
+    "offerSent": "Offered: {zone} – waiting for the member",
+    "offerWithdraw": "Withdraw offer",
+    "offerPendingBadge": "Zone offer",
+    "markPaid": "Paid – confirm",
+    "unmarkPaid": "Undo payment",
+    "filterLabel": "Filter by zone",
+    "allZones": "All zones"
   }
 }

@@ -484,6 +484,8 @@ export type Database = {
           body: string | null
           body_en: string | null
           event_id: string
+          payment_body: string | null
+          payment_body_en: string | null
           rejection_body: string | null
           rejection_body_en: string | null
           updated_at: string
@@ -493,6 +495,8 @@ export type Database = {
           body?: string | null
           body_en?: string | null
           event_id: string
+          payment_body?: string | null
+          payment_body_en?: string | null
           rejection_body?: string | null
           rejection_body_en?: string | null
           updated_at?: string
@@ -502,6 +506,8 @@ export type Database = {
           body?: string | null
           body_en?: string | null
           event_id?: string
+          payment_body?: string | null
+          payment_body_en?: string | null
           rejection_body?: string | null
           rejection_body_en?: string | null
           updated_at?: string
@@ -723,6 +729,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -731,6 +742,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         Insert: {
           answers?: Json
@@ -751,6 +763,11 @@ export type Database = {
           info_request?: string | null
           info_requested_at?: string | null
           message?: string | null
+          offer_message?: string | null
+          offered_at?: string | null
+          offered_zone_id?: string | null
+          paid_at?: string | null
+          paid_by?: string | null
           private_vehicle_ack?: boolean
           rejection_reason?:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -759,6 +776,7 @@ export type Database = {
           updated_at?: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         Update: {
           answers?: Json
@@ -779,6 +797,11 @@ export type Database = {
           info_request?: string | null
           info_requested_at?: string | null
           message?: string | null
+          offer_message?: string | null
+          offered_at?: string | null
+          offered_zone_id?: string | null
+          paid_at?: string | null
+          paid_by?: string | null
           private_vehicle_ack?: boolean
           rejection_reason?:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -787,8 +810,23 @@ export type Database = {
           updated_at?: string
           user_id?: string
           vehicle_id?: string
+          zone_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "event_registrations_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: false
+            referencedRelation: "event_zones"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_registrations_offered_zone_id_fkey"
+            columns: ["offered_zone_id"]
+            isOneToOne: false
+            referencedRelation: "event_zones"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "event_registrations_decided_by_fkey"
             columns: ["decided_by"]
@@ -815,6 +853,76 @@ export type Database = {
             columns: ["vehicle_id"]
             isOneToOne: false
             referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_zone_texts: {
+        Row: {
+          approved_body: string | null
+          approved_body_en: string | null
+          paid_body: string | null
+          paid_body_en: string | null
+          updated_at: string
+          zone_id: string
+        }
+        Insert: {
+          approved_body?: string | null
+          approved_body_en?: string | null
+          paid_body?: string | null
+          paid_body_en?: string | null
+          updated_at?: string
+          zone_id: string
+        }
+        Update: {
+          approved_body?: string | null
+          approved_body_en?: string | null
+          paid_body?: string | null
+          paid_body_en?: string | null
+          updated_at?: string
+          zone_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_zone_texts_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: true
+            referencedRelation: "event_zones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_zones: {
+        Row: {
+          capacity: number | null
+          created_at: string
+          event_id: string
+          id: string
+          name: string
+          position: number
+        }
+        Insert: {
+          capacity?: number | null
+          created_at?: string
+          event_id: string
+          id?: string
+          name: string
+          position?: number
+        }
+        Update: {
+          capacity?: number | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          name?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_zones_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
         ]
@@ -863,6 +971,7 @@ export type Database = {
           verified_priority: boolean
           website_url: string | null
           exhibitor_info: string | null
+          payment_required: boolean
           tickets_note: string | null
           tickets_url: string | null
           youtube_url: string | null
@@ -910,6 +1019,7 @@ export type Database = {
           verified_priority?: boolean
           website_url?: string | null
           exhibitor_info?: string | null
+          payment_required?: boolean
           tickets_note?: string | null
           tickets_url?: string | null
           youtube_url?: string | null
@@ -957,6 +1067,7 @@ export type Database = {
           verified_priority?: boolean
           website_url?: string | null
           exhibitor_info?: string | null
+          payment_required?: boolean
           tickets_note?: string | null
           tickets_url?: string | null
           youtube_url?: string | null
@@ -1952,6 +2063,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -1960,6 +2076,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2053,6 +2170,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -2061,6 +2183,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2137,6 +2260,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -2145,6 +2273,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2250,6 +2379,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -2258,6 +2392,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2536,6 +2671,30 @@ export type Database = {
           upcoming_events: number
         }[]
       }
+      confirm_registration_payment: {
+        Args: { p_paid: boolean; p_registration_id: string }
+        Returns: Database["public"]["Tables"]["event_registrations"]["Row"]
+      }
+      event_zone_counts: {
+        Args: { p_event_id: string }
+        Returns: {
+          approved: number
+          waitlist: number
+          zone_id: string
+        }[]
+      }
+      offer_registration_zone: {
+        Args: { p_message?: string; p_registration_id: string; p_zone_id: string | null }
+        Returns: Database["public"]["Tables"]["event_registrations"]["Row"]
+      }
+      respond_zone_offer: {
+        Args: { p_accept: boolean; p_registration_id: string }
+        Returns: Database["public"]["Tables"]["event_registrations"]["Row"]
+      }
+      set_registration_zone: {
+        Args: { p_registration_id: string; p_zone_id: string }
+        Returns: Database["public"]["Tables"]["event_registrations"]["Row"]
+      }
       register_for_event: {
         Args: {
           p_answers?: Json
@@ -2546,6 +2705,7 @@ export type Database = {
           p_phone: string
           p_private_ack: boolean
           p_vehicle_id: string
+          p_zone_id?: string
         }
         Returns: {
           answers: Json
@@ -2566,6 +2726,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -2574,6 +2739,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2615,6 +2781,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -2623,6 +2794,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2691,6 +2863,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -2699,6 +2876,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2852,6 +3030,11 @@ export type Database = {
           info_request: string | null
           info_requested_at: string | null
           message: string | null
+          offer_message: string | null
+          offered_at: string | null
+          offered_zone_id: string | null
+          paid_at: string | null
+          paid_by: string | null
           private_vehicle_ack: boolean
           rejection_reason:
             | Database["public"]["Enums"]["rejection_reason"]
@@ -2860,6 +3043,7 @@ export type Database = {
           updated_at: string
           user_id: string
           vehicle_id: string
+          zone_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -2969,6 +3153,9 @@ export type Database = {
         | "attendance_confirm_request"
         | "media_request_received"
         | "media_requested"
+        | "registration_zone_offered"
+        | "registration_offer_answered"
+        | "registration_paid"
       organizer_status: "pending" | "approved" | "suspended"
       registration_status:
         | "pending"
@@ -3189,6 +3376,9 @@ export const Constants = {
         "attendance_confirm_request",
         "media_request_received",
         "media_requested",
+        "registration_zone_offered",
+        "registration_offer_answered",
+        "registration_paid",
       ],
       organizer_status: ["pending", "approved", "suspended"],
       registration_status: [

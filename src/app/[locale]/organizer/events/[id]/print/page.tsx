@@ -87,6 +87,7 @@ async function PrintContent({
               <td className="py-2 pr-2 font-semibold">
                 {r.vehicle ? `${r.vehicle.make} ${r.vehicle.model}` : "—"}
                 {r.vehicle?.year ? ` (${r.vehicle.year})` : ""}
+                {r.zone ? <span className="block text-xs font-normal text-subtle">{r.zone.name}</span> : null}
               </td>
               <td className="py-2 pr-2">
                 {r.applicant?.display_name ?? ""}

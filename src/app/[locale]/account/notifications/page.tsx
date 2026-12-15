@@ -57,6 +57,9 @@ type Payload = {
   crew_name?: string;
   crew_slug?: string;
   reason?: string | null;
+  zone?: string | null;
+  offered_zone?: string | null;
+  accepted?: boolean | null;
   // pořadatelé
   organizer_name?: string;
   organizer_slug?: string;
@@ -278,6 +281,36 @@ async function NotificationsList() {
           linkLabel: t("openRegistrations"),
           eventTitle: p.event_title,
         };
+      case "registration_zone_offered":
+        return {
+          title: t("types.registration_zone_offered.title", vars),
+          text: t("types.registration_zone_offered.text", { ...vars, zone: p.offered_zone ?? "" }),
+          href: n.registration_id ? `/account/registrations#reg-${n.registration_id}` : "/account/registrations",
+          linkLabel: t("openRegistrations"),
+          eventTitle: p.event_title,
+        };
+      case "registration_paid":
+        return {
+          title: t("types.registration_paid.title", vars),
+          text: t("types.registration_paid.text", vars),
+          href: n.registration_id ? `/account/registrations#reg-${n.registration_id}` : "/account/registrations",
+          linkLabel: t("openRegistrations"),
+          eventTitle: p.event_title,
+        };
+      case "registration_offer_answered": {
+        const v = { ...vars, name: p.name ?? "", zone: p.zone ?? "" };
+        const key = p.accepted ? "accepted" : "declined";
+        return {
+          title: t(`types.registration_offer_answered.${key}Title`, v),
+          text: t(`types.registration_offer_answered.${key}Text`, v),
+          href:
+            p.event_id && p.registration_id
+              ? `/organizer/events/${p.event_id}/registrations/${p.registration_id}?status=all`
+              : "/organizer",
+          linkLabel: t("openApplication"),
+          eventTitle: p.event_title,
+        };
+      }
       case "registration_info_provided": {
         const v = { ...vars, name: p.name ?? "" };
         return {

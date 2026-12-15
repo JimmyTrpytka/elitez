@@ -8,6 +8,7 @@ import { PageShell } from "@/components/page-shell";
 import { EventForm } from "@/components/organizer/event-form";
 import { toEventFormValues } from "@/components/organizer/event-form-values";
 import { getParticipantInfo } from "@/lib/data/registrations";
+import { getEventZones, getZoneTexts } from "@/lib/data/zones";
 import { getEventQuestions } from "@/lib/data/questions";
 import { textLinkClass } from "@/components/auth/auth-shell";
 
@@ -42,10 +43,12 @@ async function EditEvent({
     listMySeasons(organizer.id),
   ]);
   if (!event) notFound();
-  const [participantInfo, questions] = await Promise.all([
+  const [participantInfo, questions, zones] = await Promise.all([
     getParticipantInfo(event.id),
     getEventQuestions(event.id),
+    getEventZones(event.id),
   ]);
+  const zoneTexts = await getZoneTexts(zones.map((z) => z.id));
 
   return (
     <PageShell
@@ -58,7 +61,7 @@ async function EditEvent({
     >
       <EventForm
         allowCrewOnly={Boolean(organizer.crew_id)}
-        values={toEventFormValues(event, participantInfo, questions)}
+        values={toEventFormValues(event, participantInfo, questions, zones, zoneTexts)}
         seasons={seasons.map((s) => ({ id: s.id, name: s.name, year: s.year }))}
       />
     </PageShell>

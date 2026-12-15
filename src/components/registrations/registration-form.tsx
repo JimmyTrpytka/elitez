@@ -15,6 +15,8 @@ import { Link } from "@/i18n/navigation";
 import { QuestionFields } from "./question-fields";
 import type { EventQuestion } from "@/lib/data/questions";
 
+export type ZoneOption = { id: string; name: string; capacity: number | null; approved: number };
+
 type VehicleOption = {
   id: string;
   make: string;
@@ -37,6 +39,7 @@ export function RegistrationForm({
   profilePrivate,
   selectionCriteria,
   questions = [],
+  zones = [],
 }: {
   eventId: string;
   vehicles: VehicleOption[];
@@ -48,6 +51,8 @@ export function RegistrationForm({
   profilePrivate: boolean;
   selectionCriteria: string | null;
   questions?: EventQuestion[];
+  /** Zóny eventu (Hala / Venek…) – prázdné = výběr se neukáže */
+  zones?: ZoneOption[];
 }) {
   const t = useTranslations("Registration");
   const tErrors = useTranslations("RegistrationErrors");
@@ -65,6 +70,8 @@ export function RegistrationForm({
     not_enough_photos: "vehicle_id",
     answer_required: "answers",
     answers_invalid: "answers",
+    zone_required: "zone_id",
+    zone_invalid: "zone_id",
   };
   const errField = state.status === "error" ? fieldOf[state.error] : undefined;
   const errMessage = state.status === "error" ? tErrors(state.error) : undefined;
@@ -150,6 +157,32 @@ export function RegistrationForm({
         ) : null}
         <FieldMessage id="vehicle-message" error={errorFor("vehicle_id")} />
       </fieldset>
+
+      {zones.length ? (
+        <fieldset className="flex flex-col gap-2" data-field="zone_id">
+          <legend className="mb-2 text-sm font-medium text-ink">{t("zoneLabel")}</legend>
+          {zones.map((z) => {
+            const left = z.capacity === null ? null : Math.max(0, z.capacity - z.approved);
+            return (
+              <label
+                key={z.id}
+                className="flex cursor-pointer items-center gap-3 rounded-control border border-line p-3 transition-colors has-[:checked]:border-ink has-[:checked]:bg-muted"
+              >
+                <input type="radio" name="zone_id" value={z.id} required className="h-5 w-5 shrink-0 accent-ink" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink">{z.name}</span>
+                  {left !== null ? (
+                    <span className="text-sm text-subtle">
+                      {left > 0 ? t("zoneLeft", { count: left }) : t("zoneFull")}
+                    </span>
+                  ) : null}
+                </span>
+              </label>
+            );
+          })}
+          <FieldMessage id="zone-message" error={errorFor("zone_id")} />
+        </fieldset>
+      ) : null}
 
       {needsPrivateAck ? (
         <Alert tone="info">{t("privateNotice")}</Alert>

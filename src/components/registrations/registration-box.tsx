@@ -9,6 +9,7 @@ import {
   getRegistrationFormContext,
 } from "@/lib/data/registrations";
 import { attendanceWindowOpen, registrationWindow } from "@/lib/registration-window";
+import { getEventZonesWithCounts, getZoneTexts, localizedText } from "@/lib/data/zones";
 import { AttendanceConfirm } from "./attendance-confirm";
 import { RegistrationStatusBadge } from "./status-badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -25,6 +26,12 @@ export async function RegistrationBox({ event }: { event: EventView }) {
     ? await Promise.all([getMyRegistrationsForEvent(event.id), getParticipantInfo(event.id)])
     : [[], null];
   const participantInfo = participantInfoFor(participantTexts, locale);
+  const [tZones, zones] = await Promise.all([getTranslations("Zones"), getEventZonesWithCounts(event.id)]);
+  // Texty zón, kde mám schválenou přihlášku (RLS jiné nevrátí)
+  const myZoneIds = [...new Set(mine.filter((r) => r.status === "approved" && r.zone_id).map((r) => r.zone_id!))];
+  const zoneTexts = myZoneIds.length ? await getZoneTexts(myZoneIds) : new Map();
+  const paymentInfo = localizedText(participantTexts?.payment_body, participantTexts?.payment_body_en, locale);
+  const awaitingPayment = event.payment_required && mine.some((r) => r.status === "approved" && !r.paid_at);
   const win = registrationWindow(event, ctx?.isVerified ?? false);
   const attendanceOpen = attendanceWindowOpen(event.starts_at, event.confirm_days_before);
   const fmt = (iso: string) => formatDateTime(iso, locale, event.timezone);
@@ -113,7 +120,45 @@ export async function RegistrationBox({ event }: { event: EventView }) {
         {win.kind === "open" && event.capacity ? (
           <p className="mt-1 text-sm text-night-subtle">{t("capacityNote", { count: event.capacity })}</p>
         ) : null}
+        {zones.length && (win.kind === "open" || win.kind === "not_open_yet") ? (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {zones.map((z) => {
+              const left = z.capacity === null ? null : Math.max(0, z.capacity - z.approved);
+              return (
+                <li key={z.id} className="rounded-full bg-white/5 px-3 py-1 text-sm text-white ring-1 ring-white/10">
+                  <span className="font-semibold">{z.name}</span>
+                  {left !== null ? (
+                    <span className={left > 0 ? "text-night-subtle" : "text-accent"}>
+                      {" · "}
+                      {left > 0 ? tZones("chipLeft", { count: left }) : tZones("chipFull")}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
       </div>
+      {awaitingPayment && paymentInfo ? (
+        <div className="rounded-control bg-accent/10 p-4 ring-1 ring-accent/40">
+          <p className="font-display text-lg font-extrabold tracking-wide text-accent uppercase">{tZones("paymentTitle")}</p>
+          <p className="mt-1 text-xs text-night-subtle">{tZones("paymentHint")}</p>
+          <p className="mt-3 whitespace-pre-line text-white">{paymentInfo}</p>
+        </div>
+      ) : null}
+      {myZoneIds.map((zid) => {
+        const zt = zoneTexts.get(zid);
+        const text = localizedText(zt?.approved_body, zt?.approved_body_en, locale);
+        const name = mine.find((r) => r.zone_id === zid)?.zone?.name ?? "";
+        return text ? (
+          <div key={zid} className="rounded-control bg-white/5 p-4 ring-1 ring-white/10">
+            <p className="font-display text-lg font-extrabold tracking-wide text-white uppercase">
+              {tZones("zoneInfoTitle", { zone: name })}
+            </p>
+            <p className="mt-2 whitespace-pre-line text-white/85">{text}</p>
+          </div>
+        ) : null;
+      })}
       {participantInfo ? (
         <div id="ucastnici" className="scroll-mt-24 rounded-control bg-accent/10 p-4 ring-1 ring-accent/40">
           <p className="font-display text-lg font-extrabold tracking-wide text-accent uppercase">
@@ -132,8 +177,22 @@ export async function RegistrationBox({ event }: { event: EventView }) {
             >
               <span className="font-semibold text-white">
                 {r.vehicle ? `${r.vehicle.make} ${r.vehicle.model}` : "—"}
+                {r.zone ? <span className="font-normal text-night-subtle"> · {r.zone.name}</span> : null}
               </span>
-              <RegistrationStatusBadge status={r.status} />
+              <span className="flex flex-wrap gap-1.5">
+                <RegistrationStatusBadge status={r.status} />
+                {r.status === "approved" && event.payment_required ? (
+                  <span
+                    className={
+                      r.paid_at
+                        ? "rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success"
+                        : "rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-ink"
+                    }
+                  >
+                    {r.paid_at ? tZones("paidBadge") : tZones("awaitingPaymentBadge")}
+                  </span>
+                ) : null}
+              </span>
               {r.status === "approved" && attendanceOpen ? (
                 <div className="w-full">
                   <AttendanceConfirm registrationId={r.id} confirmed={Boolean(r.attendance_confirmed_at)} dark />
