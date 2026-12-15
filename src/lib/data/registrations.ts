@@ -124,6 +124,8 @@ export type EventParticipantTexts = {
   body_en: string | null;
   rejection_body: string | null;
   rejection_body_en: string | null;
+  payment_body: string | null;
+  payment_body_en: string | null;
 };
 
 /**
@@ -135,7 +137,7 @@ export async function getParticipantInfo(eventId: string): Promise<EventParticip
   if (!supabase) return null;
   const { data } = await supabase
     .from("event_participant_info")
-    .select("body, body_en, rejection_body, rejection_body_en")
+    .select("body, body_en, rejection_body, rejection_body_en, payment_body, payment_body_en")
     .eq("event_id", eventId)
     .maybeSingle();
   return data ?? null;
@@ -149,6 +151,7 @@ export function participantInfoFor(texts: EventParticipantTexts | null, locale: 
 
 export type MyEventRegistration = Registration & {
   vehicle: { id: string; make: string; model: string } | null;
+  zone: { name: string } | null;
 };
 
 /** Moje přihlášky na konkrétní event. */
@@ -159,7 +162,7 @@ export async function getMyRegistrationsForEvent(eventId: string): Promise<MyEve
   if (!uid) return [];
   const { data } = await supabase
     .from("event_registrations")
-    .select("*, vehicle:vehicles(id, make, model)")
+    .select("*, vehicle:vehicles(id, make, model), zone:event_zones!event_registrations_zone_id_fkey(name)")
     .eq("event_id", eventId)
     .eq("user_id", uid)
     .order("created_at", { ascending: false });
@@ -168,6 +171,8 @@ export async function getMyRegistrationsForEvent(eventId: string): Promise<MyEve
 
 export type MyRegistrationView = Registration & {
   vehicle: { id: string; make: string; model: string } | null;
+  zone: { name: string } | null;
+  offered_zone: { name: string } | null;
   event: {
     id: string;
     slug: string;
@@ -177,6 +182,7 @@ export type MyRegistrationView = Registration & {
     timezone: string;
     status: Enums<"event_status">;
     confirm_days_before: number | null;
+    payment_required: boolean;
   } | null;
   /** Je otevřené potvrzení účasti (schválená přihláška)? */
   attendanceOpen: boolean;
@@ -195,7 +201,7 @@ export async function listMyRegistrations(): Promise<MyRegistrationView[]> {
   const { data } = await supabase
     .from("event_registrations")
     .select(
-      "*, vehicle:vehicles(id, make, model), event:events(id, slug, title, starts_at, ends_at, timezone, status, confirm_days_before)",
+      "*, vehicle:vehicles(id, make, model), event:events(id, slug, title, starts_at, ends_at, timezone, status, confirm_days_before, payment_required), zone:event_zones!event_registrations_zone_id_fkey(name), offered_zone:event_zones!event_registrations_offered_zone_id_fkey(name)",
     )
     .eq("user_id", uid)
     .order("created_at", { ascending: false });
@@ -241,6 +247,7 @@ export type OrganizerRegistrationRow = Registration & {
     display_name: string | null;
     verified_at: string | null;
   } | null;
+  zone: { name: string } | null;
   coverUrl: string | null;
   rating: number | null;
   /** Neodeslané rozhodnutí (u eventu s „odeslat najednou“) */
@@ -260,6 +267,8 @@ export type RegistrationListOptions = {
   sort?: RegistrationSort;
   /** Podepsat náhledové fotky (seznam ano, navigace v detailu ne) */
   withCovers?: boolean;
+  /** Jen přihlášky v této zóně */
+  zoneId?: string;
 };
 
 function oneReview(review: RegistrationReview | RegistrationReview[] | null | undefined): RegistrationReview | null {
@@ -289,12 +298,12 @@ export async function listEventRegistrations(
   const { data } = await supabase
     .from("event_registrations")
     .select(
-      "*, vehicle:vehicles(id, make, model, year, category, visibility, vehicle_photos(id, vehicle_id, position, format, created_at)), applicant:profiles!event_registrations_user_id_fkey(id, username, display_name, verified_at), review:event_registration_reviews(rating, draft_status, draft_reason, draft_message)",
+      "*, vehicle:vehicles(id, make, model, year, category, visibility, vehicle_photos(id, vehicle_id, position, format, created_at)), applicant:profiles!event_registrations_user_id_fkey(id, username, display_name, verified_at), review:event_registration_reviews(rating, draft_status, draft_reason, draft_message), zone:event_zones!event_registrations_zone_id_fkey(name)",
     )
     .eq("event_id", eventId)
     .order("created_at", { ascending: true });
 
-  const all = (data ?? []).map((r) => {
+  const all = (data ?? []).filter((r) => !options.zoneId || r.zone_id === options.zoneId).map((r) => {
     const review = oneReview(r.review);
     const draftStatus = r.status === "cancelled" ? null : (review?.draft_status ?? null);
     return {
@@ -385,6 +394,8 @@ export type RegistrationDetail = Registration & {
     city: string | null;
     avatarUrl: string | null;
   } | null;
+  zone: { name: string } | null;
+  offered_zone: { name: string } | null;
   note: string;
   otherRegistrations: number;
   review: RegistrationReview | null;
@@ -399,7 +410,7 @@ export async function getRegistrationDetail(registrationId: string): Promise<Reg
   const { data } = await supabase
     .from("event_registrations")
     .select(
-      "*, vehicle:vehicles(id, make, model, year, category, type, engine, power_hp, description, story, visibility, vehicle_photos(id, vehicle_id, position, format, created_at), vehicle_mods(id, category, description, position, created_at)), applicant:profiles!event_registrations_user_id_fkey(id, username, display_name, verified_at, country, city, avatar_path), note:event_registration_notes(note), review:event_registration_reviews(rating, draft_status, draft_reason, draft_message)",
+      "*, vehicle:vehicles(id, make, model, year, category, type, engine, power_hp, description, story, visibility, vehicle_photos(id, vehicle_id, position, format, created_at), vehicle_mods(id, category, description, position, created_at)), applicant:profiles!event_registrations_user_id_fkey(id, username, display_name, verified_at, country, city, avatar_path), note:event_registration_notes(note), review:event_registration_reviews(rating, draft_status, draft_reason, draft_message), zone:event_zones!event_registrations_zone_id_fkey(name), offered_zone:event_zones!event_registrations_offered_zone_id_fkey(name)",
     )
     .eq("id", registrationId)
     .maybeSingle();

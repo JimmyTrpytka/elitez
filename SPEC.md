@@ -217,6 +217,13 @@ Cíl: registrace na Trojhalí (stovky přihlášek, výběr ~200 aut) musí být
 - **M) Texty pro vystavovatele (rozhodnuto 15. 12. 2026):** u eventu „Důležité informace pro vystavovatele“ (veřejné, ukazují se zvýrazněně na stránce eventu a ve formuláři přihlášky ještě před odesláním); vlastní text do e-mailu o zamítnutí; informace pro schválené i text zamítnutí lze napsat ručně i anglicky (příjemce s webem v angličtině dostane anglickou verzi, jinak českou). Polština zatím není – web umí jen češtinu a angličtinu.
 - **Akreditace médií:** o schválení i zamítnutí přijde médiu e-mail (vlastní text pro média, bez pokynů pro vystavovatele aut).
 
+### 5.1l Zóny a platba za účast (rozhodnuto 15. 12. 2026, Tuning Show Trojhalí)
+- **Zóny:** pořadatel může event rozdělit na zóny (např. Hala, Venku), max. 10. Každá zóna má volitelný limit vozidel; plná zóna = přihláška na čekací listinu té zóny. Celková kapacita eventu platí dál. Když event zóny má, člen při přihlášce zónu vybírá (povinně) a vidí volná místa.
+- **Nabídka jiné zóny:** pořadatel může čekající přihlášce (nebo z čekací listiny) nabídnout jinou zónu se zprávou. Člen dostane e-mail a v Moje registrace tlačítka Přijmout / Odmítnout. Přijmout = přesun do nové zóny a rovnou schválení; Odmítnout = zamítnutí. Pořadatel může přihlášku také přesunout do jiné zóny sám.
+- **Platba za účast:** volba u eventu „Účast vyžaduje platbu“ + pokyny k platbě (CZ/EN). Schválený člen dostane pokyny e-mailem a vidí je u eventu. **Peníze nejdou přes ELITEZ** – pořadatel po přijetí platby klikne „Zaplaceno – potvrdit“ a člen dostane potvrzení. Stav „Potvrzeno“ = schváleno + zaplaceno (žádný nový stav přihlášky).
+- **Texty zóny:** u každé zóny „text po schválení“ a „text po zaplacení“ (+ anglicky); vkládají se automaticky do e-mailů. Text zóny vidí jen pořadatel a schválení v té zóně.
+- Export CSV má sloupce Zóna a Zaplaceno, tisková sestava ukazuje zónu.
+
 ### 5.2 Ticketing
 **Ve v1 není.** Registrace je jen žádost o účast. Vstupné se řeší mimo aplikaci (jako dosud).
 **Odkaz na předprodej (rozhodnuto 15. 12. 2026):** pořadatel může u eventu vyplnit odkaz na prodej vstupenek u jiné služby (GoOut, Ticketportal…) a krátký popisek; na stránce eventu se ukáže tlačítko „Koupit vstupenky“. Peníze přes ELITEZ nejdou. Vlastní prodej případně později (po ostré zkoušce registrací).

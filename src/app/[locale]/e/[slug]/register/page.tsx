@@ -12,6 +12,7 @@ import {
 import { registrationWindow } from "@/lib/registration-window";
 import { getEventQuestions } from "@/lib/data/questions";
 import { translateTexts } from "@/lib/translate";
+import { getEventZonesWithCounts } from "@/lib/data/zones";
 import { PageShell } from "@/components/page-shell";
 import { RegistrationForm } from "@/components/registrations/registration-form";
 import { Alert } from "@/components/ui/alert";
@@ -87,9 +88,13 @@ async function RegisterContent({
     );
   }
 
-  const [mine, questions] = blocker
-    ? [[], []]
-    : await Promise.all([getMyRegistrationsForEvent(event.id), getEventQuestions(event.id)]);
+  const [mine, questions, zones] = blocker
+    ? [[], [], []]
+    : await Promise.all([
+        getMyRegistrationsForEvent(event.id),
+        getEventQuestions(event.id),
+        getEventZonesWithCounts(event.id),
+      ]);
   const taken = new Set(mine.filter((r) => r.status !== "cancelled").map((r) => r.vehicle_id));
   const vehicles = ctx.vehicles.map((v) => ({ ...v, alreadyRegistered: taken.has(v.id) }));
   if (!blocker && vehicles.every((v) => v.alreadyRegistered)) {
@@ -119,6 +124,7 @@ async function RegisterContent({
           profilePrivate={ctx.profilePrivate}
           selectionCriteria={event.selection_criteria}
           questions={questions}
+          zones={zones}
         />
       )}
     </PageShell>

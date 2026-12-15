@@ -17,6 +17,8 @@ export type EmailTemplate =
   | "registration_waitlist"
   | "registration_promoted"
   | "registration_info_requested"
+  | "registration_zone_offered"
+  | "registration_paid"
   | "attendance_confirm_request"
   | "media_request_received"
   | "media_approved"
@@ -38,6 +40,13 @@ export type EmailPayload = {
   participant_info_en?: string | null;
   rejection_info?: string | null;
   rejection_info_en?: string | null;
+  zone?: string | null;
+  offered_zone?: string | null;
+  zone_info?: string | null;
+  zone_info_en?: string | null;
+  payment_required?: boolean | null;
+  payment_info?: string | null;
+  payment_info_en?: string | null;
   subject?: string;
   body?: string;
   page?: string;
@@ -125,6 +134,20 @@ export function renderEmail(
     (locale === "en" ? en?.trim() || cs?.trim() : cs?.trim() || en?.trim()) || "";
   const participantInfo = pick(payload.participant_info, payload.participant_info_en);
   const rejectionInfo = pick(payload.rejection_info, payload.rejection_info_en);
+  const zoneInfo = pick(payload.zone_info, payload.zone_info_en);
+  const paymentInfo = payload.payment_required ? pick(payload.payment_info, payload.payment_info_en) : "";
+  // Schválení: zóna, pokyny k platbě (je-li potřeba), text zóny, informace pro účastníky
+  const approvedExtras = () => {
+    let extra = "";
+    if (payload.zone) extra += `\n\n${t("zoneLine", { zone: payload.zone })}`;
+    if (payload.payment_required) {
+      extra += `\n\n${t("paymentRequired")}`;
+      if (paymentInfo) extra += `\n${paymentInfo}`;
+    }
+    if (zoneInfo) extra += `\n\n${zoneInfo}`;
+    if (participantInfo) extra += `\n\n${t("participantInfo")}\n${participantInfo}`;
+    return extra;
+  };
 
   let subject: string;
   let heading: string;
@@ -140,15 +163,13 @@ export function renderEmail(
     case "registration_approved":
       subject = t("approved.subject", { event: eventTitle });
       heading = t("approved.heading");
-      text = t("approved.body", vars);
-      if (participantInfo) text += `\n\n${t("participantInfo")}\n${participantInfo}`;
+      text = t("approved.body", vars) + approvedExtras();
       button = { label: t("buttonEvent"), url: eventUrl };
       break;
     case "registration_promoted":
       subject = t("promoted.subject", { event: eventTitle });
       heading = t("promoted.heading");
-      text = t("promoted.body", vars);
-      if (participantInfo) text += `\n\n${t("participantInfo")}\n${participantInfo}`;
+      text = t("promoted.body", vars) + approvedExtras();
       button = { label: t("buttonEvent"), url: eventUrl };
       break;
     case "attendance_confirm_request":
@@ -163,6 +184,21 @@ export function renderEmail(
       text = t("infoRequested.body", vars);
       if (payload.message) text += `\n\n${payload.message}`;
       button = { label: t("buttonMyRegistrations"), url: myUrl };
+      break;
+    case "registration_zone_offered":
+      subject = t("zoneOffered.subject", { event: eventTitle });
+      heading = t("zoneOffered.heading");
+      text = t("zoneOffered.body", { ...vars, zone: payload.offered_zone ?? "" });
+      if (payload.message) text += `\n\n${t("organizerMessage")}\n${payload.message}`;
+      button = { label: t("zoneOffered.button"), url: myUrl };
+      break;
+    case "registration_paid":
+      subject = t("paid.subject", { event: eventTitle });
+      heading = t("paid.heading");
+      text = t("paid.body", vars);
+      if (payload.zone) text += `\n\n${t("zoneLine", { zone: payload.zone })}`;
+      if (zoneInfo) text += `\n\n${zoneInfo}`;
+      button = { label: t("buttonEvent"), url: eventUrl };
       break;
     case "media_request_received":
       subject = t("mediaReceived.subject", { event: eventTitle });

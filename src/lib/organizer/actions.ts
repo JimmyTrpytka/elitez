@@ -15,6 +15,7 @@ import { EVENT_IMAGES_BUCKET, eventImagePath } from "@/lib/storage";
 import { eventSlug, isValidSlug } from "@/lib/slug";
 import { emptyToNull, parseIntInRange } from "@/lib/validation";
 import { parseQuestionsJson } from "@/lib/questions-parse";
+import { parseZonesJson } from "@/lib/zones-parse";
 import { parseSocialFields } from "@/lib/social-links";
 import { normalizeUrl } from "@/lib/url";
 
@@ -168,6 +169,9 @@ export type EventErrorKey =
   | "ticketsUrlInvalid"
   | "mediaCapacityInvalid"
   | "questionsInvalid"
+  | "zonesInvalid"
+  | "zoneInUse"
+  | "paymentInfoRequired"
   | "notAllowed"
   | "generic";
 
@@ -266,9 +270,35 @@ export async function saveEvent(
   if ((exhibitorInfo?.length ?? 0) > 3000) return { status: "error", error: "tooLong" };
   const questions = parseQuestionsJson(text(formData, "questions_json"));
   if (!questions.ok) return { status: "error", error: "questionsInvalid" };
+  const zones = parseZonesJson(text(formData, "zones_json"));
+  if (!zones.ok) return { status: "error", error: "zonesInvalid" };
+  // Platba předem: pokyny k platbě jsou povinné (přijdou schváleným e-mailem)
+  const paymentRequired = formData.get("payment_required") === "on";
+  const paymentTexts = {
+    payment_body: emptyToNull(text(formData, "payment_info").trim()),
+    payment_body_en: emptyToNull(text(formData, "payment_info_en").trim()),
+  };
+  if (paymentRequired && !paymentTexts.payment_body && !paymentTexts.payment_body_en)
+    return { status: "error", error: "paymentInfoRequired" };
+  if ((paymentTexts.payment_body?.length ?? 0) > 3000 || (paymentTexts.payment_body_en?.length ?? 0) > 3000)
+    return { status: "error", error: "tooLong" };
 
   const ctx = await requireOrganizer();
   if (!ctx) return { status: "error", error: "notAllowed" };
+
+  // Zónu, do které už se někdo přihlásil, nejde odebrat (kontrola předem, ať se nic neuloží napůl)
+  if (id && UUID.test(id)) {
+    const keptZoneIds = zones.items.map((z) => z.id).filter((zid): zid is string => Boolean(zid));
+    const { data: zoneRows } = await ctx.supabase.from("event_zones").select("id").eq("event_id", id);
+    const removedZones = (zoneRows ?? []).map((z) => z.id).filter((zid) => !keptZoneIds.includes(zid));
+    if (removedZones.length) {
+      const { count } = await ctx.supabase
+        .from("event_registrations")
+        .select("id", { count: "exact", head: true })
+        .in("zone_id", removedZones);
+      if (count) return { status: "error", error: "zoneInUse" };
+    }
+  }
 
   const slugInput = text(formData, "slug").trim().toLowerCase();
   const slug = slugInput || eventSlug(title, new Date(startsAt).getUTCFullYear());
@@ -302,6 +332,7 @@ export async function saveEvent(
     auto_approve: formData.get("auto_approve") === "on",
     hold_decisions: formData.get("hold_decisions") === "on",
     confirm_days_before: parseIntInRange(text(formData, "confirm_days_before"), 1, 30) || null,
+    payment_required: paymentRequired,
     tickets_url: ticketsUrl,
     tickets_note: ticketsNote,
     exhibitor_info: exhibitorInfo,
@@ -329,11 +360,12 @@ export async function saveEvent(
   }
 
   // Informace pro schválené (samostatná tabulka, čtou ji jen schválení a pořadatel)
-  const hasTexts = Object.values(participantTexts).some(Boolean);
+  const hasTexts = [...Object.values(participantTexts), ...Object.values(paymentTexts)].some(Boolean);
   const { error: infoError } = hasTexts
     ? await ctx.supabase.from("event_participant_info").upsert({
         event_id: eventId,
         ...participantTexts,
+        ...paymentTexts,
         updated_at: new Date().toISOString(),
       })
     : await ctx.supabase.from("event_participant_info").delete().eq("event_id", eventId);
@@ -357,6 +389,42 @@ export async function saveEvent(
       q.id && keep.has(q.id)
         ? await ctx.supabase.from("event_questions").update(row).eq("id", q.id)
         : await ctx.supabase.from("event_questions").insert(row);
+    if (error) return { status: "error", error: "generic" };
+  }
+
+  // Zóny: smazat odebrané, upravit stávající, přidat nové + jejich texty
+  const { data: existingZones } = await ctx.supabase.from("event_zones").select("id").eq("event_id", eventId);
+  const existingZoneIds = new Set((existingZones ?? []).map((z) => z.id));
+  const keepZones = new Set(
+    zones.items.map((z) => z.id).filter((zid): zid is string => Boolean(zid && existingZoneIds.has(zid))),
+  );
+  const removedZones = [...existingZoneIds].filter((zid) => !keepZones.has(zid));
+  if (removedZones.length) {
+    const { error } = await ctx.supabase.from("event_zones").delete().in("id", removedZones);
+    if (error) return { status: "error", error: error.code === "23503" ? "zoneInUse" : "generic" };
+  }
+  for (const [position, z] of zones.items.entries()) {
+    const row = { event_id: eventId, position, name: z.name, capacity: z.capacity };
+    let zoneId = z.id && keepZones.has(z.id) ? z.id : null;
+    if (zoneId) {
+      const { error } = await ctx.supabase.from("event_zones").update(row).eq("id", zoneId);
+      if (error) return { status: "error", error: "generic" };
+    } else {
+      const { data, error } = await ctx.supabase.from("event_zones").insert(row).select("id").single();
+      if (error || !data) return { status: "error", error: "generic" };
+      zoneId = data.id;
+    }
+    const zoneTexts = {
+      approved_body: z.approved_body,
+      approved_body_en: z.approved_body_en,
+      paid_body: z.paid_body,
+      paid_body_en: z.paid_body_en,
+    };
+    const { error } = Object.values(zoneTexts).some(Boolean)
+      ? await ctx.supabase
+          .from("event_zone_texts")
+          .upsert({ zone_id: zoneId, ...zoneTexts, updated_at: new Date().toISOString() })
+      : await ctx.supabase.from("event_zone_texts").delete().eq("zone_id", zoneId);
     if (error) return { status: "error", error: "generic" };
   }
 
@@ -423,7 +491,7 @@ export async function duplicateEvent(eventId: string, localeValue: string): Prom
   // Informace pro schválené účastníky se kopírují taky
   const { data: info } = await ctx.supabase
     .from("event_participant_info")
-    .select("body, body_en, rejection_body, rejection_body_en")
+    .select("body, body_en, rejection_body, rejection_body_en, payment_body, payment_body_en")
     .eq("event_id", eventId)
     .maybeSingle();
   if (info) {
@@ -439,6 +507,21 @@ export async function duplicateEvent(eventId: string, localeValue: string): Prom
     await ctx.supabase
       .from("event_questions")
       .insert(questionRows.map((q) => ({ ...q, event_id: result.id })));
+  }
+
+  // Zóny (s texty) se kopírují taky
+  const { data: zoneRows } = await ctx.supabase
+    .from("event_zones")
+    .select("id, position, name, capacity, event_zone_texts(approved_body, approved_body_en, paid_body, paid_body_en)")
+    .eq("event_id", eventId);
+  for (const z of zoneRows ?? []) {
+    const { data: copy } = await ctx.supabase
+      .from("event_zones")
+      .insert({ event_id: result.id, position: z.position, name: z.name, capacity: z.capacity })
+      .select("id")
+      .single();
+    const zt = z.event_zone_texts;
+    if (copy && zt) await ctx.supabase.from("event_zone_texts").insert({ zone_id: copy.id, ...zt });
   }
 
   // Zkopírovat obrázek do složky nového eventu

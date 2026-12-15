@@ -230,3 +230,11 @@ Vlastník projektu **není programátor**. Proto:
 - Štítek data na kartě eventu: `eventDateBadge` (`src/lib/dates.ts`) – vícedenní „19–20 / ČVN“.
 - Formulář eventu: „Najít podle adresy“ = serverová akce `geocodeAddress` (`src/lib/organizer/geocode.ts`, OpenStreetMap Nominatim, jen přihlášení) + odkaz na kontrolu v Google Mapách.
 - POZOR `npm run db:types` (15. 12. 2026): generátor Supabase teď vypisuje nový formát (`ComputedFields`, funkce nad `events` jako sloupce) a build pak padá v `src/lib/data/events.ts`. Do vyřešení nové sloupce dopisuj do `database.types.ts` ručně a vygenerovaný soubor vrať (`git checkout`).
+
+## Technické poznámky (zóny a platba – SPEC 5.1l)
+- Tabulky `event_zones` (čte kdo vidí event, zapisuje pořadatel) a `event_zone_texts` (texty do e-mailů; čte pořadatel `is_zone_organizer` a schválený v zóně). `event_registrations.zone_id`, `offered_zone_id`/`offered_at`/`offer_message`, `paid_at`/`paid_by`. `events.payment_required`, `event_participant_info.payment_body(_en)`.
+- Kapacita zóny: `zone_is_full` v `register_for_event(…, p_zone_id)`, `apply_registration_decision` a `fill_from_waitlist` (doplňuje i při limitu jen u zóny). Veřejné počty `event_zone_counts`.
+- Funkce: `set_registration_zone`, `offer_registration_zone` (null = stáhnout nabídku), `respond_zone_offer` (člen; přijetí = přesun + schválení, odmítnutí = zamítnutí bez e-mailu „zamítnuto“ – trigger přeskočí zamítnutí, které provedl sám uchazeč), `confirm_registration_payment`. Upozornění `registration_zone_offered`, `registration_offer_answered`, `registration_paid`.
+- Editor zón `ZonesEditor` → `zones_json` → `parseZonesJson` (`src/lib/zones-parse.ts`, testy) → synchronizace v `saveEvent` (zónu s přihláškami nejde smazat → `zoneInUse`). Data `src/lib/data/zones.ts`, UI pořadatele `RegistrationZone`, člen `ZoneOffer`.
+- Supabase vnoření `event_zones` z `event_registrations` je dvojí (zone_id, offered_zone_id) → vždy `event_zones!event_registrations_zone_id_fkey(...)`.
+

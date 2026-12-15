@@ -2619,6 +2619,219 @@ do $$ begin
 end $$;
 reset role;
 
+-- =====================================================================
+-- Zóny a platba registrace (Hala s limitem 1, Venek bez limitu)
+-- Alice = pořadatelka, Hana / Ivan / Jana = členové
+-- =====================================================================
+insert into auth.users (id, email, aud, role, instance_id) values
+  ('00000000-0000-4000-a000-0000000d0a01', 'rls-test-hana@example.invalid', 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000'),
+  ('00000000-0000-4000-a000-0000000d0a02', 'rls-test-ivan@example.invalid', 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000'),
+  ('00000000-0000-4000-a000-0000000d0a03', 'rls-test-jana@example.invalid', 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000');
+update public.profiles set username = 'rls_hana' where id = '00000000-0000-4000-a000-0000000d0a01';
+update public.profiles set username = 'rls_ivan' where id = '00000000-0000-4000-a000-0000000d0a02';
+update public.profiles set username = 'rls_jana' where id = '00000000-0000-4000-a000-0000000d0a03';
+insert into public.vehicles (id, owner_id, category, make, model, visibility) values
+  ('00000000-0000-4000-b000-0000000d0a01', '00000000-0000-4000-a000-0000000d0a01', 'tuning', 'Honda', 'Civic', 'public'),
+  ('00000000-0000-4000-b000-0000000d0a02', '00000000-0000-4000-a000-0000000d0a02', 'tuning', 'BMW', 'E36', 'public'),
+  ('00000000-0000-4000-b000-0000000d0a03', '00000000-0000-4000-a000-0000000d0a03', 'motorcycle', 'Harley', 'Sportster', 'public');
+insert into public.events
+  (id, organizer_id, slug, title, starts_at, ends_at, status, access, capacity,
+   registration_opens_at, verified_head_start_hours, min_photos, auto_approve, payment_required)
+values
+  ('00000000-0000-4000-e000-0000000000a0', '00000000-0000-4000-c000-00000000000a',
+   'rls-zony', 'Zóny', now() + interval '60 days', now() + interval '61 days',
+   'published', 'public', null, now() - interval '1 day', 0, 0, true, true);
+insert into public.event_participant_info (event_id, payment_body)
+values ('00000000-0000-4000-e000-0000000000a0', 'Zaplať 500 Kč na účet 123/0100, VS = číslo přihlášky');
+
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  insert into public.event_zones (id, event_id, position, name, capacity) values
+    ('00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-e000-0000000000a0', 0, 'Hala', 1),
+    ('00000000-0000-4000-d000-0000000000a2', '00000000-0000-4000-e000-0000000000a0', 1, 'Venek', null);
+  insert into public.event_zone_texts (zone_id, approved_body, paid_body) values
+    ('00000000-0000-4000-d000-0000000000a1', 'Hala: příjezd v pátek', 'Hala: místo č. 12'),
+    ('00000000-0000-4000-d000-0000000000a2', 'Venek: příjezd v sobotu', 'Venek: brána C');
+end $$;
+reset role;
+
+-- Hana: bez zóny nejde, s Halou rovnou schválená (automatické schvalování)
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a01","role":"authenticated"}', true);
+set local role authenticated;
+do $$ declare r public.event_registrations; begin
+  begin
+    perform public.register_for_event('00000000-0000-4000-e000-0000000000a0',
+      '00000000-0000-4000-b000-0000000d0a01', '+420777000001', 'hana@example.invalid', null, true, false);
+    raise exception 'FAIL: přihláška bez zóny na event se zónami prošla';
+  exception when raise_exception then
+    if sqlerrm <> 'zone_required' then raise; end if;
+  end;
+  begin
+    insert into public.event_zones (event_id, name) values ('00000000-0000-4000-e000-0000000000a0', 'Podvrh');
+    raise exception 'FAIL: člen přidal zónu cizímu eventu';
+  exception when insufficient_privilege then null;
+  end;
+  r := public.register_for_event('00000000-0000-4000-e000-0000000000a0',
+    '00000000-0000-4000-b000-0000000d0a01', '+420777000001', 'hana@example.invalid', null, true, false,
+    '{}'::jsonb, '00000000-0000-4000-d000-0000000000a1');
+  if r.status <> 'approved' or r.zone_id <> '00000000-0000-4000-d000-0000000000a1' then
+    raise exception 'FAIL: přihláška do zóny nefunguje';
+  end if;
+  if not exists (select 1 from public.event_zone_texts where zone_id = '00000000-0000-4000-d000-0000000000a1') then
+    raise exception 'FAIL: schválený v zóně nevidí její texty';
+  end if;
+  if exists (select 1 from public.event_zone_texts where zone_id = '00000000-0000-4000-d000-0000000000a2') then
+    raise exception 'FAIL: člen vidí texty cizí zóny';
+  end if;
+  perform set_config('rls.zone_hana', r.id::text, true);
+end $$;
+reset role;
+
+-- Ivan a Jana do plné Haly → čekací listina
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a02","role":"authenticated"}', true);
+set local role authenticated;
+do $$ declare r public.event_registrations; begin
+  r := public.register_for_event('00000000-0000-4000-e000-0000000000a0',
+    '00000000-0000-4000-b000-0000000d0a02', '+420777000002', 'ivan@example.invalid', null, true, false,
+    '{}'::jsonb, '00000000-0000-4000-d000-0000000000a1');
+  if r.status <> 'waitlist' then raise exception 'FAIL: plná zóna nepřesunula přihlášku na čekací listinu'; end if;
+  perform set_config('rls.zone_ivan', r.id::text, true);
+end $$;
+reset role;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a03","role":"authenticated"}', true);
+set local role authenticated;
+do $$ declare r public.event_registrations; begin
+  r := public.register_for_event('00000000-0000-4000-e000-0000000000a0',
+    '00000000-0000-4000-b000-0000000d0a03', '+420777000003', 'jana@example.invalid', null, true, false,
+    '{}'::jsonb, '00000000-0000-4000-d000-0000000000a1');
+  perform set_config('rls.zone_jana', r.id::text, true);
+end $$;
+reset role;
+
+-- Pořadatelka: nabídne Venek Ivanovi i Janě, Haně potvrdí platbu
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  perform public.offer_registration_zone(current_setting('rls.zone_ivan')::uuid,
+    '00000000-0000-4000-d000-0000000000a2', 'V hale není místo, chceš ven?');
+  perform public.offer_registration_zone(current_setting('rls.zone_jana')::uuid,
+    '00000000-0000-4000-d000-0000000000a2', null);
+  begin
+    perform public.offer_registration_zone(current_setting('rls.zone_hana')::uuid,
+      '00000000-0000-4000-d000-0000000000a2', null);
+    raise exception 'FAIL: schválené přihlášce šlo nabídnout jinou zónu';
+  exception when raise_exception then
+    if sqlerrm <> 'not_offerable' then raise; end if;
+  end;
+  perform public.confirm_registration_payment(current_setting('rls.zone_hana')::uuid, true);
+  begin
+    perform public.confirm_registration_payment(current_setting('rls.zone_ivan')::uuid, true);
+    raise exception 'FAIL: neschválená přihláška šla označit jako zaplacená';
+  exception when raise_exception then
+    if sqlerrm <> 'not_approved' then raise; end if;
+  end;
+  begin
+    delete from public.event_zones where id = '00000000-0000-4000-d000-0000000000a1';
+    raise exception 'FAIL: šla smazat zóna s přihláškami';
+  exception when foreign_key_violation then null;
+  end;
+end $$;
+reset role;
+
+-- Ivan nabídku přijme (schválen ve Venku), Jana odmítne (zamítnuta, bez e-mailu)
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a02","role":"authenticated"}', true);
+set local role authenticated;
+do $$ declare r public.event_registrations; begin
+  begin
+    perform public.respond_zone_offer(current_setting('rls.zone_jana')::uuid, true);
+    raise exception 'FAIL: člen odpověděl na cizí nabídku';
+  exception when raise_exception then
+    if sqlerrm <> 'not_allowed' then raise; end if;
+  end;
+  r := public.respond_zone_offer(current_setting('rls.zone_ivan')::uuid, true);
+  if r.status <> 'approved' or r.zone_id <> '00000000-0000-4000-d000-0000000000a2' or r.offered_zone_id is not null then
+    raise exception 'FAIL: přijetí nabídky nepřesunulo a neschválilo přihlášku';
+  end if;
+end $$;
+reset role;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a03","role":"authenticated"}', true);
+set local role authenticated;
+do $$ declare r public.event_registrations; begin
+  r := public.respond_zone_offer(current_setting('rls.zone_jana')::uuid, false);
+  if r.status <> 'rejected' then raise exception 'FAIL: odmítnutí nabídky nezamítlo přihlášku'; end if;
+end $$;
+reset role;
+
+do $$ begin
+  if (select paid_at from public.event_registrations where id = current_setting('rls.zone_hana')::uuid) is null then
+    raise exception 'FAIL: platba se neuložila';
+  end if;
+  if not exists (select 1 from public.email_outbox
+                 where user_id = '00000000-0000-4000-a000-0000000d0a01' and template = 'registration_approved'
+                   and payload->>'zone_info' = 'Hala: příjezd v pátek'
+                   and payload->>'payment_info' like 'Zaplať 500 Kč%') then
+    raise exception 'FAIL: e-mail o schválení nemá text zóny a pokyny k platbě';
+  end if;
+  if not exists (select 1 from public.email_outbox
+                 where user_id = '00000000-0000-4000-a000-0000000d0a01' and template = 'registration_paid'
+                   and payload->>'zone_info' = 'Hala: místo č. 12') then
+    raise exception 'FAIL: po zaplacení nepřišel e-mail s textem zóny';
+  end if;
+  if not exists (select 1 from public.email_outbox
+                 where user_id = '00000000-0000-4000-a000-0000000d0a02' and template = 'registration_zone_offered'
+                   and payload->>'offered_zone' = 'Venek' and payload->>'message' = 'V hale není místo, chceš ven?') then
+    raise exception 'FAIL: nabídka jiné zóny nepřišla e-mailem';
+  end if;
+  if not exists (select 1 from public.email_outbox
+                 where user_id = '00000000-0000-4000-a000-0000000d0a02' and template = 'registration_approved'
+                   and payload->>'zone' = 'Venek') then
+    raise exception 'FAIL: po přijetí nabídky nepřišlo schválení do nové zóny';
+  end if;
+  if exists (select 1 from public.email_outbox
+             where user_id = '00000000-0000-4000-a000-0000000d0a03' and template = 'registration_rejected') then
+    raise exception 'FAIL: člen, který sám odmítl nabídku, dostal e-mail o zamítnutí';
+  end if;
+  if (select count(*) from public.notifications
+      where user_id = '00000000-0000-4000-a000-00000000a11c' and type = 'registration_offer_answered'
+        and event_id = '00000000-0000-4000-e000-0000000000a0') <> 2 then
+    raise exception 'FAIL: pořadatelka nedostala upozornění na odpovědi k nabídce';
+  end if;
+end $$;
+
+-- Hana zruší → v Hale se uvolní místo, ale nikdo na listině Haly už není
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a01","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  perform public.cancel_registration(current_setting('rls.zone_hana')::uuid);
+end $$;
+reset role;
+
+-- Návštěvník vidí zóny a počty, ale ne texty zón
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+set local role anon;
+do $$ begin
+  if (select count(*) from public.event_zones where event_id = '00000000-0000-4000-e000-0000000000a0') <> 2 then
+    raise exception 'FAIL: návštěvník nevidí zóny eventu';
+  end if;
+  if (select approved from public.event_zone_counts('00000000-0000-4000-e000-0000000000a0')
+      where zone_id = '00000000-0000-4000-d000-0000000000a2') <> 1 then
+    raise exception 'FAIL: počty po zónách nesedí';
+  end if;
+  if exists (select 1 from public.event_zone_texts) then
+    raise exception 'FAIL: návštěvník čte texty zón';
+  end if;
+end $$;
+reset role;
+
 select 'OK: všechny testy pravidel přístupu prošly' as vysledek;
 
 rollback;

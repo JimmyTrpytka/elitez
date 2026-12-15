@@ -1,7 +1,7 @@
 "use client";
 
 import { useKeepValuesSubmit } from "@/components/ui/use-keep-values-submit";
-import { useActionState, useRef } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
 import { useScrollToError } from "@/components/ui/use-scroll-to-error";
@@ -15,6 +15,7 @@ import { TextareaField } from "@/components/ui/textarea";
 import { MapPicker } from "@/components/organizer/map-picker";
 import { SocialFields } from "@/components/social/social-fields";
 import { MediaFields } from "@/components/organizer/media-fields";
+import { ZonesEditor, type ZoneDraft } from "@/components/organizer/zones-editor";
 import { QuestionsEditor, type QuestionDraft } from "@/components/organizer/questions-editor";
 import { countryOptions } from "@/lib/countries";
 import { saveEvent, type EventFormState } from "@/lib/organizer/actions";
@@ -56,6 +57,10 @@ export type EventFormValues = {
   tickets_url: string;
   tickets_note: string;
   exhibitor_info: string;
+  payment_required: boolean;
+  payment_info: string;
+  payment_info_en: string;
+  zones: ZoneDraft[];
   questions: QuestionDraft[];
   social: Partial<Record<"website_url" | "instagram_url" | "facebook_url" | "tiktok_url" | "youtube_url", string | null>>;
 };
@@ -114,11 +119,12 @@ export function EventForm({
   const submit = useKeepValuesSubmit(action);
   const formRef = useRef<HTMLFormElement>(null);
   // Chyba u konkrétního pole: ukáže se pod ním a stránka se k němu posune
-  const fieldOf: Record<string, string> = { titleRequired: "title", startInvalid: "starts_at", endBeforeStart: "ends_at", registrationOrder: "registration_closes_at", registrationAfterStart: "registration_closes_at", slugInvalid: "slug", slugTaken: "slug", capacityInvalid: "capacity", countryInvalid: "country", mediaCapacityInvalid: "media_capacity", questionsInvalid: "questions" };
+  const fieldOf: Record<string, string> = { titleRequired: "title", startInvalid: "starts_at", endBeforeStart: "ends_at", registrationOrder: "registration_closes_at", registrationAfterStart: "registration_closes_at", slugInvalid: "slug", slugTaken: "slug", capacityInvalid: "capacity", countryInvalid: "country", mediaCapacityInvalid: "media_capacity", questionsInvalid: "questions", zonesInvalid: "zones", zoneInUse: "zones", paymentInfoRequired: "payment_info" };
   const errField = state.status === "error" ? (state.field ?? fieldOf[state.error]) : undefined;
   const errMessage = state.status === "error" ? t(`errors.${state.error}`) : undefined;
   const errorFor = (name: string) => (errField === name ? errMessage : undefined);
   useScrollToError(state, errField, formRef);
+  const [paymentRequired, setPaymentRequired] = useState(values.payment_required);
   const countries = countryOptions(locale);
 
   return (
@@ -424,6 +430,56 @@ export function EventForm({
             defaultValue={values.rejection_info_en}
           />
         </EnglishVersion>
+      </Section>
+
+      <Section title={t("zonesTitle")}>
+        {errField === "zones" && errMessage ? <Alert tone="error">{errMessage}</Alert> : null}
+        <div data-field="zones">
+          <ZonesEditor initial={values.zones} paymentRequired={paymentRequired} />
+        </div>
+      </Section>
+
+      <Section title={t("paymentTitle")}>
+        <label className="flex items-start gap-3 text-sm text-ink">
+          <input
+            type="checkbox"
+            name="payment_required"
+            checked={paymentRequired}
+            onChange={(e) => setPaymentRequired(e.target.checked)}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-ink"
+          />
+          <span>
+            <span className="font-semibold">{t("paymentRequiredLabel")}</span>
+            <span className="block text-ink-soft">{t("paymentRequiredHint")}</span>
+          </span>
+        </label>
+        {paymentRequired ? (
+          <>
+            <TextareaField
+              label={t("paymentInfoLabel")}
+              name="payment_info"
+              rows={4}
+              maxLength={3000}
+              defaultValue={values.payment_info}
+              hint={t("paymentInfoHint")}
+              error={errorFor("payment_info")}
+            />
+            <EnglishVersion summary={t("englishVersion")} hint={t("englishVersionHint")} open={Boolean(values.payment_info_en)}>
+              <TextareaField
+                label={t("paymentInfoEnLabel")}
+                name="payment_info_en"
+                rows={3}
+                maxLength={3000}
+                defaultValue={values.payment_info_en}
+              />
+            </EnglishVersion>
+          </>
+        ) : (
+          <>
+            <input type="hidden" name="payment_info" value={values.payment_info} />
+            <input type="hidden" name="payment_info_en" value={values.payment_info_en} />
+          </>
+        )}
       </Section>
 
       <Section title={t("questionsTitle")}>

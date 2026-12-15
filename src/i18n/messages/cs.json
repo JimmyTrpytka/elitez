@@ -659,7 +659,10 @@
       "socialInvalid": "Tohle nevypadá jako odkaz ani @jméno.",
       "mediaCapacityInvalid": "Zadej počet míst pro média (1–500), nebo zvol Neomezeně.",
       "questionsInvalid": "Zkontroluj otázky: každá potřebuje text a výběr aspoň 2 možnosti (nejvýš 20 otázek).",
-      "ticketsUrlInvalid": "Odkaz na předprodej musí být platná adresa začínající https://."
+      "ticketsUrlInvalid": "Odkaz na předprodej musí být platná adresa začínající https://.",
+      "zonesInvalid": "Zkontroluj zóny: každá musí mít název (bez opakování) a limit 1–10 000 nebo prázdný.",
+      "zoneInUse": "Zónu, do které už se někdo přihlásil, nejde odebrat. Přesuň nejdřív přihlášky do jiné zóny.",
+      "paymentInfoRequired": "Vyplň pokyny k platbě (schválení je dostanou e-mailem)."
     },
     "closesHint": "Nepovinné. Bez uzávěrky se lze hlásit až do začátku eventu.",
     "opensHint": "Bez data se zatím nikdo přihlásit nemůže.",
@@ -703,7 +706,14 @@
     "participantInfoEnLabel": "Informace pro schválené – anglicky",
     "rejectionInfoLabel": "Text pro zamítnuté přihlášky",
     "rejectionInfoHint": "Přidá se do e-mailu o zamítnutí, např. „Děkujeme za zájem, zkus to příště.“ Nepovinné.",
-    "rejectionInfoEnLabel": "Text pro zamítnuté – anglicky"
+    "rejectionInfoEnLabel": "Text pro zamítnuté – anglicky",
+    "zonesTitle": "Zóny (hala, venku…)",
+    "paymentTitle": "Platba za účast",
+    "paymentRequiredLabel": "Účast vyžaduje platbu",
+    "paymentRequiredHint": "Schválený člen dostane e-mailem pokyny k platbě. Peníze nejdou přes ELITEZ – platbu potvrdíš u přihlášky tlačítkem „Zaplaceno – potvrdit“ a člen dostane potvrzení.",
+    "paymentInfoLabel": "Pokyny k platbě",
+    "paymentInfoHint": "Číslo účtu, částka, variabilní symbol, do kdy zaplatit… Uvidí jen schválení.",
+    "paymentInfoEnLabel": "Pokyny k platbě anglicky"
   },
   "RegistrationStatus": {
     "pending": "Čeká na schválení",
@@ -767,7 +777,10 @@
     "noPhotosWarning": "Auto nemá žádnou fotku. Bez fotek ho pořadatel těžko posoudí – doporučujeme nejdřív nějaké přidat.",
     "minPhotosNote": "Pořadatel chce u auta aspoň {min, plural, one {# fotku} few {# fotky} other {# fotek}}, aby ho mohl posoudit.",
     "participantInfoTitle": "Informace pro účastníky",
-    "participantInfoHint": "Vidí je jen schválení účastníci a pořadatel."
+    "participantInfoHint": "Vidí je jen schválení účastníci a pořadatel.",
+    "zoneLabel": "Kam se hlásíš",
+    "zoneLeft": "Volno {count, plural, one {# místo} few {# místa} other {# míst}}",
+    "zoneFull": "Plno – přihláška půjde na čekací listinu"
   },
   "RegistrationErrors": {
     "not_signed_in": "Nejsi přihlášen(a).",
@@ -796,7 +809,13 @@
     "answer_required": "Odpověz prosím na povinné otázky.",
     "answers_invalid": "Zkontroluj odpovědi na otázky (číslo, výběr).",
     "message_required": "Napiš prosím text.",
-    "confirm_not_open": "Potvrzení účasti teď není otevřené."
+    "confirm_not_open": "Potvrzení účasti teď není otevřené.",
+    "zone_required": "Vyber zónu, kam se hlásíš.",
+    "zone_invalid": "Tahle zóna u eventu neexistuje.",
+    "zone_full": "Zóna je plná. Uvolni místo, nebo vyber jinou.",
+    "not_offerable": "Jinou zónu jde nabídnout jen u čekající přihlášky nebo na čekací listině.",
+    "no_offer": "Nabídka už neplatí.",
+    "not_approved": "Platbu jde potvrdit jen u schválené přihlášky."
   },
   "MyRegistrations": {
     "title": "Moje registrace",
@@ -963,7 +982,20 @@
       "heading": "Tentokrát bez akreditace",
       "body": "Ahoj {name},\n\npořadatel tentokrát nepotvrdil tvou akreditaci médií na {event} ({when}). Děkujeme za zájem a budeme rádi, když to zkusíš příště."
     },
-    "organizerMessage": "Zpráva od pořadatele:"
+    "organizerMessage": "Zpráva od pořadatele:",
+    "zoneLine": "Zóna: {zone}",
+    "paymentRequired": "Účast je potřeba zaplatit. Pokyny k platbě:",
+    "zoneOffered": {
+      "subject": "Nabídka místa – {event}",
+      "heading": "Pořadatel ti nabízí jiné místo",
+      "body": "Ahoj {name},\n\npořadatel {event} ({when}) ti k přihlášce s vozidlem {vehicle} nabízí místo v zóně {zone}. Přijmi nebo odmítni nabídku v Moje registrace. Když přijmeš, přihláška bude rovnou schválená.",
+      "button": "Odpovědět na nabídku"
+    },
+    "paid": {
+      "subject": "Potvrzeno – {event}",
+      "heading": "Platba dorazila, účast je potvrzená",
+      "body": "Ahoj {name},\n\npořadatel potvrdil platbu za {event} ({when}) s vozidlem {vehicle}. Účast je potvrzená, těšíme se na tebe!"
+    }
   },
   "Notifications": {
     "title": "Upozornění",
@@ -1092,6 +1124,20 @@
       "media_requested": {
         "title": "Nová žádost o akreditaci",
         "text": "{name} žádá o akreditaci médií na {event}."
+      },
+      "registration_zone_offered": {
+        "title": "Nabídka jiného místa",
+        "text": "Pořadatel {event} ti nabízí místo v zóně {zone}. Přijmi nebo odmítni v Moje registrace."
+      },
+      "registration_paid": {
+        "title": "Platba potvrzená",
+        "text": "Účast na {event} s vozidlem {vehicle} je potvrzená."
+      },
+      "registration_offer_answered": {
+        "acceptedTitle": "Nabídka přijata",
+        "acceptedText": "{name} přijal(a) místo v zóně {zone} na {event}. Přihláška je schválená.",
+        "declinedTitle": "Nabídka odmítnuta",
+        "declinedText": "{name} odmítl(a) místo v zóně {zone} na {event}. Přihláška je zamítnutá."
       }
     },
     "openVehicle": "Zobrazit auto",
@@ -1194,7 +1240,9 @@
     "print": "Vytisknout / Uložit jako PDF",
     "approvedCount": "{count, plural, one {# schválené vozidlo} few {# schválená vozidla} other {# schválených vozidel}}",
     "printEmpty": "Zatím nejsou žádná schválená vozidla.",
-    "colAttendance": "Účast potvrzena"
+    "colAttendance": "Účast potvrzena",
+    "colZone": "Zóna",
+    "colPaid": "Zaplaceno"
   },
   "Beta": {
     "label": "Testovací verze",
@@ -2145,5 +2193,53 @@
     "back": "Zpět",
     "yes": "Přijedu",
     "no": "Nepřijedu"
+  },
+  "Zones": {
+    "editorIntro": "Rozděl místa na zóny (např. Hala, Venku). Každá může mít svůj limit – když se zaplní, další přihlášky jdou na čekací listinu této zóny. Celková kapacita eventu platí dál. Bez zón se výběr v přihlášce neukáže.",
+    "nameLabel": "Název zóny",
+    "namePlaceholder": "např. Hala",
+    "capacityLabel": "Limit vozidel",
+    "capacityPlaceholder": "bez limitu",
+    "textsSummary": "Texty do e-mailů pro tuto zónu",
+    "approvedLabel": "Text po schválení",
+    "approvedPlaceholder": "Např. kdy a kudy přijet do haly, kde je vjezd…",
+    "approvedEnLabel": "Text po schválení anglicky",
+    "paidLabel": "Text po zaplacení",
+    "paidPlaceholder": "Např. co ukázat u vjezdu, kdy se staví…",
+    "paidEnLabel": "Text po zaplacení anglicky",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "remove": "Odebrat zónu",
+    "add": "+ Přidat zónu",
+    "chipLeft": "volno {count}",
+    "chipFull": "plno",
+    "zoneInfoTitle": "{zone} – informace",
+    "paymentTitle": "Čeká se na platbu",
+    "paymentHint": "Tvoje přihláška je schválená. Účast potvrdí pořadatel, až mu dorazí platba.",
+    "paidBadge": "Zaplaceno",
+    "awaitingPaymentBadge": "Čeká na platbu",
+    "paidText": "Potvrzeno – platba dorazila. Těšíme se na tebe!",
+    "awaitingPaymentText": "Schváleno. Zaplať prosím podle pokynů – účast potvrdí pořadatel, až platba dorazí.",
+    "offerTitle": "Pořadatel ti nabízí místo: {to}",
+    "offerTitleFrom": "Pořadatel ti nabízí místo v zóně {to} místo {from}",
+    "offerHint": "Když přijmeš, přihláška se přesune a bude rovnou schválená. Když odmítneš, přihláška se zamítne.",
+    "accept": "Přijmout – {zone}",
+    "decline": "Odmítnout",
+    "declineConfirmText": "Opravdu odmítnout? Přihláška se tím zamítne.",
+    "declineConfirm": "Ano, odmítnout",
+    "zoneOfRegistration": "Zóna",
+    "offerOpen": "Nabídnout jinou zónu…",
+    "offerZoneLabel": "Nabídnout zónu",
+    "offerMessagePlaceholder": "Zpráva pro člena (nepovinné), např. „Hala je plná, ale venku máme místo u vchodu.“",
+    "offerExplain": "Člen dostane e-mail a v Moje registrace tlačítka Přijmout / Odmítnout.",
+    "offerSend": "Odeslat nabídku",
+    "offerCancel": "Zrušit",
+    "offerSent": "Nabídnuto: {zone} – čeká se na odpověď člena",
+    "offerWithdraw": "Stáhnout nabídku",
+    "offerPendingBadge": "Nabídka zóny",
+    "markPaid": "Zaplaceno – potvrdit",
+    "unmarkPaid": "Zrušit označení platby",
+    "filterLabel": "Filtr podle zóny",
+    "allZones": "Všechny zóny"
   }
 }

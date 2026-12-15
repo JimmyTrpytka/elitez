@@ -3,12 +3,15 @@ import type { EventRow } from "@/lib/data/events";
 import type { EventFormValues } from "./event-form";
 import type { EventQuestion } from "@/lib/data/questions";
 import type { EventParticipantTexts } from "@/lib/data/registrations";
+import type { EventZone, EventZoneTexts } from "@/lib/data/zones";
 
 /** Hodnoty formuláře z uloženého eventu (časy převedené na pražský čas). */
 export function toEventFormValues(
   e: EventRow,
   texts: EventParticipantTexts | null = null,
   questions: EventQuestion[] = [],
+  zones: EventZone[] = [],
+  zoneTexts: Map<string, EventZoneTexts> = new Map(),
 ): EventFormValues {
   return {
     id: e.id,
@@ -46,6 +49,21 @@ export function toEventFormValues(
     tickets_url: e.tickets_url ?? "",
     tickets_note: e.tickets_note ?? "",
     exhibitor_info: e.exhibitor_info ?? "",
+    payment_required: e.payment_required,
+    payment_info: texts?.payment_body ?? "",
+    payment_info_en: texts?.payment_body_en ?? "",
+    zones: zones.map((z) => {
+      const zt = zoneTexts.get(z.id);
+      return {
+        id: z.id,
+        name: z.name,
+        capacity: z.capacity?.toString() ?? "",
+        approved_body: zt?.approved_body ?? "",
+        approved_body_en: zt?.approved_body_en ?? "",
+        paid_body: zt?.paid_body ?? "",
+        paid_body_en: zt?.paid_body_en ?? "",
+      };
+    }),
     questions: questions.map((q) => ({
       id: q.id,
       kind: q.kind,
@@ -98,6 +116,10 @@ export const EMPTY_EVENT_VALUES: EventFormValues = {
   tickets_url: "",
   tickets_note: "",
   exhibitor_info: "",
+  payment_required: false,
+  payment_info: "",
+  payment_info_en: "",
+  zones: [],
   questions: [],
   social: {},
 };

@@ -41,6 +41,12 @@ const KNOWN_ERRORS = [
   "answers_invalid",
   "message_required",
   "confirm_not_open",
+  "zone_required",
+  "zone_invalid",
+  "zone_full",
+  "not_offerable",
+  "no_offer",
+  "not_approved",
 ] as const;
 
 export type RegistrationErrorKey = (typeof KNOWN_ERRORS)[number] | "generic";
@@ -77,6 +83,8 @@ export async function submitRegistration(
   const locale = hasLocale(routing.locales, localeValue) ? localeValue : routing.defaultLocale;
   const eventId = text(formData, "event_id");
   const vehicleId = text(formData, "vehicle_id");
+  const zoneId = text(formData, "zone_id");
+  if (zoneId && !UUID.test(zoneId)) return { status: "error", error: "zone_invalid" };
   if (!UUID.test(eventId)) return { status: "error", error: "event_unavailable" };
   if (!UUID.test(vehicleId)) return { status: "error", error: "vehicle_invalid" };
 
@@ -92,6 +100,7 @@ export async function submitRegistration(
     p_consent: formData.get("consent") === "on",
     p_private_ack: formData.get("private_ack") === "on",
     p_answers: answersFromForm(formData),
+    ...(zoneId ? { p_zone_id: zoneId } : {}),
   });
   if (error || !data) return { status: "error", error: toErrorKey(error?.message) };
 
@@ -271,3 +280,64 @@ export async function confirmMyAttendance(registrationId: string): Promise<Simpl
   return { ok: true };
 }
 
+
+/** Člen přijme / odmítne nabídku jiné zóny (kontroluje databáze). */
+export async function respondZoneOffer(registrationId: string, accept: boolean): Promise<SimpleResult> {
+  if (!UUID.test(registrationId)) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("respond_zone_offer", {
+    p_registration_id: registrationId,
+    p_accept: accept,
+  });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}
+
+/** Pořadatel přesune přihlášku do jiné zóny. */
+export async function setRegistrationZone(registrationId: string, zoneId: string): Promise<SimpleResult> {
+  if (!UUID.test(registrationId) || !UUID.test(zoneId)) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("set_registration_zone", {
+    p_registration_id: registrationId,
+    p_zone_id: zoneId,
+  });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}
+
+/** Pořadatel nabídne jinou zónu (zoneId null = zrušit nabídku). Člen dostane e-mail. */
+export async function offerRegistrationZone(
+  registrationId: string,
+  zoneId: string | null,
+  message: string,
+): Promise<SimpleResult> {
+  if (!UUID.test(registrationId) || (zoneId !== null && !UUID.test(zoneId))) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("offer_registration_zone", {
+    p_registration_id: registrationId,
+    p_zone_id: zoneId,
+    p_message: message.slice(0, 1000),
+  });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}
+
+/** Pořadatel označí schválenou přihlášku jako zaplacenou (Potvrzeno) nebo značku zruší. */
+export async function confirmRegistrationPayment(registrationId: string, paid: boolean): Promise<SimpleResult> {
+  if (!UUID.test(registrationId)) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("confirm_registration_payment", {
+    p_registration_id: registrationId,
+    p_paid: paid,
+  });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}
