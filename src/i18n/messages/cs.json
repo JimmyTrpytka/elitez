@@ -2284,5 +2284,11 @@
       "no_service_key": "Na serveru chybí tajný klíč Supabase, akce nejde provést.",
       "generic": "Nepovedlo se. Zkus to prosím znovu."
     }
+  },
+  "VehicleSave": {
+    "save": "Uložit",
+    "saving": "Ukládám…",
+    "autosaveNote": "Fotky a úpravy se ukládají hned po přidání. „Uložit“ uloží i rozepsanou úpravu.",
+    "saveFailed": "Něco se nepodařilo uložit – zkontroluj úpravy výše a zkus to znovu."
   }
 }

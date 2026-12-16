@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { ORGANIZER_COOKIE, getCurrentOrganizerId, listMyOrganizers } from "@/lib/organizer/current";
+import {
+  ORGANIZER_COOKIE,
+  getCurrentOrganizerId,
+  getEventOrganizerId,
+  listMyOrganizers,
+} from "@/lib/organizer/current";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
@@ -35,14 +40,15 @@ function localeOf(value: string) {
 }
 
 /** Přihlášený uživatel + jeho schválený pořadatelský účet. */
-async function requireOrganizer(): Promise<{
+async function requireOrganizer(eventId?: string): Promise<{
   supabase: TypedSupabaseClient;
   organizerId: string;
 } | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  // Pořadatel, kterého uživatel právě spravuje (databáze to znovu ověří přes RLS)
-  const organizerId = await getCurrentOrganizerId();
+  // U existujícího eventu jeho pořadatel, jinak ten, kterého uživatel právě spravuje
+  // (databáze to znovu ověří přes RLS)
+  const organizerId = eventId ? await getEventOrganizerId(eventId) : await getCurrentOrganizerId();
   return organizerId ? { supabase, organizerId } : null;
 }
 
@@ -283,7 +289,7 @@ export async function saveEvent(
   if ((paymentTexts.payment_body?.length ?? 0) > 3000 || (paymentTexts.payment_body_en?.length ?? 0) > 3000)
     return { status: "error", error: "tooLong" };
 
-  const ctx = await requireOrganizer();
+  const ctx = await requireOrganizer(id && UUID.test(id) ? id : undefined);
   if (!ctx) return { status: "error", error: "notAllowed" };
 
   // Zónu, do které už se někdo přihlásil, nejde odebrat (kontrola předem, ať se nic neuloží napůl)
@@ -440,7 +446,7 @@ export async function setEventStatus(
   eventId: string,
   status: Enums<"event_status">,
 ): Promise<ActionResult> {
-  const ctx = await requireOrganizer();
+  const ctx = await requireOrganizer(eventId);
   if (!ctx || !UUID.test(eventId)) return { ok: false, error: "notAllowed" };
   if (!(Constants.public.Enums.event_status as readonly string[]).includes(status))
     return { ok: false, error: "notAllowed" };
@@ -456,7 +462,7 @@ export async function setEventStatus(
 
 /** Kopie eventu (včetně obrázku) jako nový koncept. */
 export async function duplicateEvent(eventId: string, localeValue: string): Promise<ActionResult> {
-  const ctx = await requireOrganizer();
+  const ctx = await requireOrganizer(eventId);
   if (!ctx || !UUID.test(eventId)) return { ok: false, error: "notAllowed" };
   const { data: source } = await ctx.supabase
     .from("events")
@@ -551,7 +557,7 @@ export async function duplicateEvent(eventId: string, localeValue: string): Prom
 }
 
 export async function deleteDraftEvent(eventId: string, localeValue: string): Promise<ActionResult> {
-  const ctx = await requireOrganizer();
+  const ctx = await requireOrganizer(eventId);
   if (!ctx || !UUID.test(eventId)) return { ok: false, error: "notAllowed" };
   const { data: event } = await ctx.supabase
     .from("events")
@@ -587,7 +593,7 @@ export async function setEventCover(input: {
   imageId: string;
   format: string;
 }): Promise<ActionResult> {
-  const ctx = await requireOrganizer();
+  const ctx = await requireOrganizer(input.eventId);
   if (!ctx || !UUID.test(input.eventId) || !UUID.test(input.imageId))
     return { ok: false, error: "notAllowed" };
   const format = input.format === "jpg" ? "jpg" : "webp";
@@ -615,7 +621,7 @@ export async function setEventCover(input: {
 }
 
 export async function removeEventCover(eventId: string): Promise<ActionResult> {
-  const ctx = await requireOrganizer();
+  const ctx = await requireOrganizer(eventId);
   if (!ctx || !UUID.test(eventId)) return { ok: false, error: "notAllowed" };
   const { data: current } = await ctx.supabase
     .from("events")

@@ -8,6 +8,7 @@ import { PageShell } from "@/components/page-shell";
 import { SavedNotice } from "@/components/ui/saved-notice";
 import { PhotoManager } from "@/components/garage/photo-manager";
 import { ModsManager } from "@/components/garage/mods-manager";
+import { VehicleSaveBar } from "@/components/garage/vehicle-save-bar";
 import { VehicleSettings } from "@/components/garage/vehicle-settings";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -87,6 +88,7 @@ async function ManageVehicle({
             highlighted={vehicle.highlighted}
           />
         </Card>
+        <VehicleSaveBar vehicleId={vehicle.id} />
       </div>
     </PageShell>
   );

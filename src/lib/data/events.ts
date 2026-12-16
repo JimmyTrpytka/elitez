@@ -1,6 +1,6 @@
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
-import { getCurrentOrganizerId } from "@/lib/organizer/current";
+import { getCurrentOrganizerId, getEventOrganizerId } from "@/lib/organizer/current";
 import { EVENT_IMAGES_BUCKET, eventImagePath, type PhotoSize } from "@/lib/storage";
 import { signFiles } from "@/lib/storage-sign";
 
@@ -119,6 +119,21 @@ export async function getMyOrganizer(): Promise<Organizer | null> {
   const supabase = await createClient();
   if (!supabase) return null;
   const id = await getCurrentOrganizerId();
+  if (!id) return null;
+  const { data } = await supabase
+    .from("organizers")
+    .select("*")
+    .eq("id", id)
+    .eq("status", "approved")
+    .maybeSingle();
+  return data;
+}
+
+/** Pořadatel, kterému event patří (jen když ho uživatel spravuje). */
+export async function getMyOrganizerForEvent(eventId: string): Promise<Organizer | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const id = await getEventOrganizerId(eventId);
   if (!id) return null;
   const { data } = await supabase
     .from("organizers")

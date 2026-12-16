@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/dates";
-import { getMyEvent, getMyOrganizer } from "@/lib/data/events";
+import { getMyEvent, getMyOrganizerForEvent } from "@/lib/data/events";
 import { getEmailQueueCount, getSegmentCounts, listBroadcasts } from "@/lib/data/broadcasts";
 import { PageShell } from "@/components/page-shell";
 import { BroadcastForm } from "@/components/organizer/broadcast-form";
@@ -39,7 +39,7 @@ async function MessagesContent({
   const [t, locale, organizer] = await Promise.all([
     getTranslations("Broadcast"),
     getLocale(),
-    getMyOrganizer(),
+    getMyOrganizerForEvent(id),
   ]);
   if (!organizer) notFound();
   const event = await getMyEvent(organizer.id, id);

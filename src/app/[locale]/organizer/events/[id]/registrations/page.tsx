@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/dates";
-import { getMyEvent, getMyOrganizer } from "@/lib/data/events";
+import { getMyEvent, getMyOrganizerForEvent } from "@/lib/data/events";
 import {
   listEventRegistrations,
   type RegistrationSort,
@@ -63,7 +63,7 @@ async function RegistrationsContent({
     getTranslations("RegistrationStatus"),
     getTranslations("Vehicle"),
     getLocale(),
-    getMyOrganizer(),
+    getMyOrganizerForEvent(id),
   ]);
   if (!organizer) notFound();
   const event = await getMyEvent(organizer.id, id);
