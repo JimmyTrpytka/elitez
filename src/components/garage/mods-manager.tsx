@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
@@ -9,6 +9,7 @@ import { addVehicleMod, deleteVehicleMod, updateVehicleMod } from "@/lib/garage/
 import type { VehicleMod } from "@/lib/data/vehicles";
 import { Constants } from "@/lib/supabase/database.types";
 import { LIMITS } from "@/lib/validation";
+import { registerPendingSave } from "@/lib/pending-saves";
 
 const fieldClass =
   "h-11 rounded-control border border-line bg-surface px-3 text-base text-ink placeholder:text-subtle focus:border-ink focus:outline-none";
@@ -48,6 +49,32 @@ export function ModsManager({ vehicleId, mods }: { vehicleId: string; mods: Vehi
   const [pending, startTransition] = useTransition();
   // Rozpracovaná úprava existující položky
   const [editing, setEditing] = useState<{ id: string; category: string; description: string } | null>(null);
+
+  // Tlačítko „Uložit“ dole na stránce odešle i rozepsanou úpravu (bez kliknutí na Přidat)
+  const latest = useRef({ category, description, editing });
+  useEffect(() => {
+    latest.current = { category, description, editing };
+  });
+  useEffect(
+    () =>
+      registerPendingSave(async () => {
+        const { category: c, description: d, editing: ed } = latest.current;
+        let ok = true;
+        if (d.trim()) {
+          const result = await addVehicleMod(vehicleId, c, d);
+          if (result.ok) setDescription("");
+          else ok = false;
+        }
+        if (ed && ed.description.trim()) {
+          const result = await updateVehicleMod(ed.id, ed.category, ed.description);
+          if (result.ok) setEditing(null);
+          else ok = false;
+        }
+        if (!ok) setFailed(true);
+        return ok;
+      }),
+    [vehicleId],
+  );
 
   function add(e: React.FormEvent) {
     e.preventDefault();

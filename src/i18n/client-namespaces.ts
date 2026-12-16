@@ -10,6 +10,7 @@ export const CLIENT_NAMESPACES = [
   "Attendance",
   "Zones",
   "AdminModeration",
+  "VehicleSave",
   "Auth",
   "Beta",
   "Broadcast",

@@ -202,6 +202,15 @@ async function AccountContent() {
             <Link href="/account/profile" className={buttonClasses("outlineDark")}>
               {profile.username ? tA("editProfile") : tA("finishProfile")}
             </Link>
+            <form action={signOut} className="contents">
+              <input type="hidden" name="locale" value={locale} />
+              <button
+                type="submit"
+                className="px-2 py-2 text-sm font-semibold text-night-subtle underline underline-offset-4 hover:text-white"
+              >
+                {t("logout")}
+              </button>
+            </form>
           </div>
         </div>
         {profile.username ? (

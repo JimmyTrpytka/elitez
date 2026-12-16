@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getMyEvent, getMyOrganizer, listMySeasons } from "@/lib/data/events";
+import { getMyEvent, getMyOrganizerForEvent, listMySeasons } from "@/lib/data/events";
 import { PageShell } from "@/components/page-shell";
 import { EventForm } from "@/components/organizer/event-form";
 import { toEventFormValues } from "@/components/organizer/event-form-values";
@@ -36,7 +36,7 @@ async function EditEvent({
   params: PageProps<"/[locale]/organizer/events/[id]/edit">["params"];
 }) {
   const { id } = await params;
-  const [t, organizer] = await Promise.all([getTranslations("Organizer"), getMyOrganizer()]);
+  const [t, organizer] = await Promise.all([getTranslations("Organizer"), getMyOrganizerForEvent(id)]);
   if (!organizer) notFound();
   const [event, seasons] = await Promise.all([
     getMyEvent(organizer.id, id),

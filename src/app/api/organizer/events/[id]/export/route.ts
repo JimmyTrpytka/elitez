@@ -4,7 +4,7 @@ import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { toCsv } from "@/lib/csv";
 import { formatDateTime } from "@/lib/dates";
-import { getMyEvent, getMyOrganizer } from "@/lib/data/events";
+import { getMyEvent, getMyOrganizerForEvent } from "@/lib/data/events";
 import { createClient } from "@/lib/supabase/server";
 import { formatAnswer, getEventQuestions } from "@/lib/data/questions";
 
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/o
   const locale = hasLocale(routing.locales, langParam) ? langParam : routing.defaultLocale;
   const onlyApproved = request.nextUrl.searchParams.get("status") !== "all";
 
-  const organizer = await getMyOrganizer();
+  const organizer = await getMyOrganizerForEvent(id);
   if (!organizer) return NextResponse.json({ error: "not_allowed" }, { status: 403 });
   const event = await getMyEvent(organizer.id, id);
   if (!event) return NextResponse.json({ error: "not_found" }, { status: 404 });

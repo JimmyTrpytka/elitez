@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatEventDates } from "@/lib/dates";
-import { getMyEvent, getMyOrganizer } from "@/lib/data/events";
+import { getMyEvent, getMyOrganizerForEvent } from "@/lib/data/events";
 import { listEventRegistrations } from "@/lib/data/registrations";
 import { PrintButton } from "@/components/print-button";
 import { textLinkClass } from "@/components/auth/auth-shell";
@@ -35,7 +35,7 @@ async function PrintContent({
   const [t, locale, organizer] = await Promise.all([
     getTranslations("Export"),
     getLocale(),
-    getMyOrganizer(),
+    getMyOrganizerForEvent(id),
   ]);
   if (!organizer) notFound();
   const event = await getMyEvent(organizer.id, id);
