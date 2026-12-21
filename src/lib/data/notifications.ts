@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import type { Tables } from "@/lib/supabase/database.types";
 
 export type Notification = Tables<"notifications">;
@@ -7,7 +8,7 @@ export type Notification = Tables<"notifications">;
 export async function getUnreadNotificationCount(): Promise<number> {
   const supabase = await createClient();
   if (!supabase) return 0;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return 0;
   const { count } = await supabase
     .from("notifications")
@@ -21,7 +22,7 @@ export async function getUnreadNotificationCount(): Promise<number> {
 export async function listMyNotifications(): Promise<Notification[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return [];
   const { data } = await supabase
     .from("notifications")

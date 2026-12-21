@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { SITE } from "@/lib/site-config";
 import type { Database, Tables } from "@/lib/supabase/database.types";
 import { VEHICLE_PHOTOS_BUCKET, vehiclePhotoPath } from "@/lib/storage";
 import { signAvatarThumbs, signFiles } from "@/lib/storage-sign";
@@ -152,6 +153,8 @@ export async function listBadgeCatalog(): Promise<BadgeDef[]> {
 // ---------------------------------------------------------------------
 export const LEADERBOARD_PERIODS = ["week", "month", "year", "all"] as const;
 export type LeaderboardPeriod = (typeof LEADERBOARD_PERIODS)[number];
+/** Výchozí období: týden, nebo „celkem“, když jsou časová období vypnutá (SITE.leaderboardPeriods). */
+export const DEFAULT_LEADERBOARD_PERIOD: LeaderboardPeriod = SITE.leaderboardPeriods ? "week" : "all";
 
 export type LeaderboardVehicle = {
   vehicleId: string;
@@ -223,7 +226,7 @@ export type CarOfTheWeek = LeaderboardVehicle & { coverLargeUrl: string | null }
 export async function getCarOfTheWeek(): Promise<CarOfTheWeek | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  const { data } = await supabase.rpc("leaderboard_vehicles", { p_period: "week", p_limit: 1 });
+  const { data } = await supabase.rpc("leaderboard_vehicles", { p_period: DEFAULT_LEADERBOARD_PERIOD, p_limit: 1 });
   const r = data?.[0];
   if (!r) return null;
   const path = r.cover_photo_id

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import { PROMO_CONSENT_VERSION } from "@/lib/consent";
 import { PromoConsentModal } from "./promo-consent-modal";
 
@@ -9,7 +10,7 @@ import { PromoConsentModal } from "./promo-consent-modal";
 export async function PromoConsentGate() {
   const supabase = await createClient();
   if (!supabase) return null;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return null;
   const { data } = await supabase
     .from("profiles")

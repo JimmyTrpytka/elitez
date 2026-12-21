@@ -1,4 +1,5 @@
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import type { Tables } from "@/lib/supabase/database.types";
 import { VEHICLE_PHOTOS_BUCKET, vehiclePhotoPath, type PhotoSize } from "@/lib/storage";
 import { signFiles } from "@/lib/storage-sign";
@@ -82,7 +83,7 @@ export async function listMyVehicles(
 ): Promise<VehicleCardView[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return [];
 
   const { data } = await supabase
@@ -139,7 +140,7 @@ export async function getVehicle(
 export async function isMyVehicle(vehicle: Vehicle): Promise<boolean> {
   const supabase = await createClient();
   if (!supabase) return false;
-  const { data } = await supabase.auth.getUser();
+  const data = { user: await getCurrentUser() };
   return data.user?.id === vehicle.owner_id;
 }
 

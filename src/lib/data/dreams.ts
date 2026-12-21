@@ -1,4 +1,5 @@
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 import { DREAM_PHOTOS_BUCKET, VEHICLE_PHOTOS_BUCKET, dreamPhotoPath, vehiclePhotoPath } from "@/lib/storage";
 import { signFiles } from "@/lib/storage-sign";
@@ -93,7 +94,7 @@ export async function listDreamsOfOwner(ownerId: string): Promise<DreamView[]> {
 export async function getMyDream(id: string): Promise<DreamView | null> {
   const supabase = await createClient();
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return null;
   const { data } = await supabase
     .from("dream_cars")
@@ -110,7 +111,7 @@ export async function getMyDream(id: string): Promise<DreamView | null> {
 export async function isVehicleInMyDreams(vehicleId: string): Promise<boolean> {
   const supabase = await createClient();
   if (!supabase) return false;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return false;
   const { count } = await supabase
     .from("dream_cars")

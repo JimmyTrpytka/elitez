@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SITE } from "@/lib/site-config";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -7,6 +8,7 @@ import {
   getLeaderboards,
   type LeaderboardMember,
   type LeaderboardPeriod,
+  DEFAULT_LEADERBOARD_PERIOD,
 } from "@/lib/data/social";
 import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -70,9 +72,10 @@ function TurboCount({ n }: { n: number }) {
 
 async function Boards({ searchParams }: { searchParams: PageProps<"/[locale]/leaderboard">["searchParams"] }) {
   const [{ period: raw }, t] = await Promise.all([searchParams, getTranslations("Leaderboard")]);
-  const period: LeaderboardPeriod = LEADERBOARD_PERIODS.includes(raw as LeaderboardPeriod)
-    ? (raw as LeaderboardPeriod)
-    : "week";
+  const period: LeaderboardPeriod =
+    SITE.leaderboardPeriods && LEADERBOARD_PERIODS.includes(raw as LeaderboardPeriod)
+      ? (raw as LeaderboardPeriod)
+      : DEFAULT_LEADERBOARD_PERIOD;
   const [{ vehicles, garages, fans }, crewsActive, crewsSize] = await Promise.all([
     getLeaderboards(period),
     getCrewLeaderboard("active", period),
@@ -81,21 +84,23 @@ async function Boards({ searchParams }: { searchParams: PageProps<"/[locale]/lea
 
   return (
     <div className="flex flex-col gap-14">
-      <nav aria-label={t("periodLabel")} className="flex flex-wrap gap-2">
-        {LEADERBOARD_PERIODS.map((p) => (
-          <Link
-            key={p}
-            href={{ pathname: "/leaderboard", query: p === "week" ? {} : { period: p } }}
-            aria-current={p === period ? "page" : undefined}
-            className={cn(
-              "rounded-full px-5 py-2.5 text-sm font-semibold transition-colors",
-              p === period ? "bg-accent text-ink" : "bg-white/5 text-white/85 ring-1 ring-white/15 hover:bg-white/10",
-            )}
-          >
-            {t(`periods.${p}`)}
-          </Link>
-        ))}
-      </nav>
+      {SITE.leaderboardPeriods ? (
+        <nav aria-label={t("periodLabel")} className="flex flex-wrap gap-2">
+          {LEADERBOARD_PERIODS.map((p) => (
+            <Link
+              key={p}
+              href={{ pathname: "/leaderboard", query: p === "week" ? {} : { period: p } }}
+              aria-current={p === period ? "page" : undefined}
+              className={cn(
+                "rounded-full px-5 py-2.5 text-sm font-semibold transition-colors",
+                p === period ? "bg-accent text-ink" : "bg-white/5 text-white/85 ring-1 ring-white/15 hover:bg-white/10",
+              )}
+            >
+              {t(`periods.${p}`)}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
 
       <section>
         <h2 className="mb-5 font-display text-4xl font-extrabold text-white uppercase">{t("vehiclesTitle")}</h2>
@@ -134,17 +139,24 @@ async function Boards({ searchParams }: { searchParams: PageProps<"/[locale]/lea
 
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-8">
         <MemberBoard title={t("garagesTitle")} members={garages} empty={t("empty")} />
-        <MemberBoard
-          title={t("fansTitle")}
-          hint={t("fansHint")}
-          members={fans}
-          empty={t("emptyFans")}
-        />
+        <MemberBoard title={t("fansTitle")} hint={t("fansHint")} members={fans} empty={t("emptyFans")} />
       </div>
 
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-8">
-        <CrewBoard title={t("crewsActiveTitle")} hint={t("crewsActiveHint")} rows={crewsActive} empty={t("emptyCrews")} unit="turbo" />
-        <CrewBoard title={t("crewsSizeTitle")} hint={t("crewsSizeHint")} rows={crewsSize} empty={t("emptyCrews")} unit="members" />
+        <CrewBoard
+          title={t("crewsActiveTitle")}
+          hint={t("crewsActiveHint")}
+          rows={crewsActive}
+          empty={t("emptyCrews")}
+          unit="turbo"
+        />
+        <CrewBoard
+          title={t("crewsSizeTitle")}
+          hint={t("crewsSizeHint")}
+          rows={crewsSize}
+          empty={t("emptyCrews")}
+          unit="members"
+        />
       </div>
     </div>
   );

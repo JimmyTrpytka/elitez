@@ -72,7 +72,9 @@
     "carOfWeekOwner": "garáž {name}",
     "carOfWeekTurbos": "{count, plural, one {# turbo} few {# turba} many {# turba} other {# turb}} za 7 dní",
     "carOfWeekCta": "Prohlédnout a dát turbo",
-    "carOfWeekLeaderboard": "Celý žebříček"
+    "carOfWeekLeaderboard": "Celý žebříček",
+    "carOfAllBadge": "Nejoblíbenější auto",
+    "carOfAllTurbos": "{count, plural, one {# turbo} few {# turba} many {# turba} other {# turb}} celkem"
   },
   "Auth": {
     "emailLabel": "E-mail",
