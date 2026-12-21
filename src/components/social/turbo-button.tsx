@@ -45,12 +45,20 @@ export function TurboButton({
   const [pending, startTransition] = useTransition();
   const [spin, setSpin] = useState(0);
   const [error, setError] = useState<SocialError | null>(null);
+  // Pojistka: dané turbo se odebírá až po potvrzení (dřív šlo omylem odebrat klepnutím)
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
     if (!error) return;
     const id = setTimeout(() => setError(null), 4000);
     return () => clearTimeout(id);
   }, [error]);
+
+  useEffect(() => {
+    if (!confirmRemove) return;
+    const id = setTimeout(() => setConfirmRemove(false), 6000);
+    return () => clearTimeout(id);
+  }, [confirmRemove]);
 
   const sizes = {
     sm: "h-9 gap-1.5 px-3 text-sm",
@@ -85,7 +93,8 @@ export function TurboButton({
     );
   }
 
-  const onClick = () => {
+  const toggle = () => {
+    setConfirmRemove(false);
     const previous = state;
     const next = { given: !state.given, count: Math.max(0, state.count + (state.given ? -1 : 1)) };
     onState(next);
@@ -105,11 +114,12 @@ export function TurboButton({
     <span className="relative inline-flex">
       <button
         type="button"
-        onClick={onClick}
+        onClick={() => (state.given ? setConfirmRemove((v) => !v) : toggle())}
         disabled={pending}
         aria-pressed={state.given}
-        aria-label={`${state.given ? t("remove") : t("give")} (${t("turboCount", { count: state.count })})`}
-        title={state.given ? t("remove") : t("give")}
+        aria-expanded={state.given ? confirmRemove : undefined}
+        aria-label={`${state.given ? t("given") : t("give")} (${t("turboCount", { count: state.count })})`}
+        title={state.given ? t("given") : t("give")}
         className={cn(
           base,
           "cursor-pointer disabled:cursor-wait",
@@ -121,7 +131,37 @@ export function TurboButton({
           <TurboIcon className={icon} filled={state.given} />
         </span>
         <span>{count}</span>
+        {state.given ? (
+          <span className="border-l border-ink/25 pl-1.5 text-[0.8em] font-bold tracking-wide uppercase">
+            ✓ {t("givenShort")}
+          </span>
+        ) : null}
       </button>
+      {confirmRemove ? (
+        <span
+          role="dialog"
+          aria-label={t("remove")}
+          className="absolute top-full right-0 z-30 mt-2 flex w-60 flex-col gap-3 rounded-control bg-white p-3 text-left text-sm font-normal text-ink shadow-xl"
+        >
+          <span>{t("removeQuestion")}</span>
+          <span className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={toggle}
+              className="h-9 rounded-full border border-line px-3 text-sm font-semibold text-danger"
+            >
+              {t("remove")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmRemove(false)}
+              className="h-9 rounded-full bg-ink px-3 text-sm font-semibold text-white"
+            >
+              {t("keep")}
+            </button>
+          </span>
+        </span>
+      ) : null}
       {error ? (
         <span
           role="status"
