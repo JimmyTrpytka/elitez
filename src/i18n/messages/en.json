@@ -130,9 +130,13 @@
     "promoRequired": "You can't join the club without this consent."
   },
   "NotFound": {
-    "title": "Page not found",
-    "text": "This page doesn't exist or has been moved.",
-    "back": "Back to home"
+    "title": "This page won’t start",
+    "text": "The address is wrong, or the page has driven off somewhere else. Try starting again.",
+    "back": "Start again",
+    "events": "Events",
+    "leaderboard": "Leaderboard",
+    "parked": "Parked here meanwhile",
+    "gaugeLabel": "Rev counter: the engine didn’t start"
   },
   "Footer": {
     "tagline": "ELITEZ – the car community club",

@@ -1,4 +1,4 @@
-import { createClient, type TypedSupabaseClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/user";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 import { VEHICLE_PHOTOS_BUCKET, vehiclePhotoPath } from "@/lib/storage";
