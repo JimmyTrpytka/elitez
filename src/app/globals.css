@@ -168,3 +168,31 @@ body {
 @keyframes marquee {
   to { transform: translateX(-50%); }
 }
+
+/* Stránka 404 – otáčkoměr (ručička vytočí, cukne a spadne; kontrolka blikne) */
+.rev-needle {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  transform: rotate(-120deg);
+  animation: rev-needle 2.4s cubic-bezier(0.3, 1.4, 0.5, 1) 0.3s both;
+}
+@keyframes rev-needle {
+  0% { transform: rotate(-120deg); }
+  25% { transform: rotate(40deg); }
+  35% { transform: rotate(10deg); }
+  45% { transform: rotate(55deg); }
+  70%, 100% { transform: rotate(-120deg); }
+}
+.rev-cel {
+  opacity: 0.15;
+  animation: rev-cel 1s 1.9s steps(1) 3 forwards;
+}
+@keyframes rev-cel {
+  0% { opacity: 1; }
+  50% { opacity: 0.15; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rev-needle { animation: none; }
+  .rev-cel { animation: none; opacity: 1; }
+}

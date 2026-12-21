@@ -130,9 +130,13 @@
     "promoRequired": "Bez tohoto souhlasu se do klubu registrovat nejde."
   },
   "NotFound": {
-    "title": "Stránka nenalezena",
-    "text": "Tahle stránka neexistuje nebo byla přesunuta.",
-    "back": "Zpět na úvod"
+    "title": "Tahle stránka nenaskočila",
+    "text": "Adresa je špatně, nebo stránka odjela jinam. Zkus to nastartovat znovu.",
+    "back": "Nastartovat znovu",
+    "events": "Eventy",
+    "leaderboard": "Žebříček",
+    "parked": "Mezitím tu parkuje",
+    "gaugeLabel": "Otáčkoměr: motor nenaskočil"
   },
   "Footer": {
     "tagline": "ELITEZ – klub automobilové komunity",
