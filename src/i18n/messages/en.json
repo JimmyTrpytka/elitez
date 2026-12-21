@@ -72,7 +72,9 @@
     "carOfWeekOwner": "{name}'s garage",
     "carOfWeekTurbos": "{count, plural, one {# turbo} other {# turbos}} in 7 days",
     "carOfWeekCta": "View and give a turbo",
-    "carOfWeekLeaderboard": "Full leaderboard"
+    "carOfWeekLeaderboard": "Full leaderboard",
+    "carOfAllBadge": "Most loved car",
+    "carOfAllTurbos": "{count, plural, one {# turbo} other {# turbos}} in total"
   },
   "Auth": {
     "emailLabel": "Email",

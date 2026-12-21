@@ -238,6 +238,9 @@ Cíl: registrace na Trojhalí (stovky přihlášek, výběr ~200 aut) musí být
 - **Texty e-mailů pro média:** u eventu s akreditacemi vlastní text pro schválená a odmítnutá média (česky + anglicky). Bez vlastního textu se odmítnutým pošle laskavý výchozí text.
 - **Formátování textu:** tlačítka Tučně / Kurzíva / Podtržení / Nadpis nad textovými poli formuláře eventu (popis, program, pravidla, informace pro vystavovatele a účastníky, texty e-mailů). Zobrazí se na webu i v e-mailech.
 
+### 5.1o Žebříčky bez časového limitu (rozhodnuto 21. 12. 2026)
+- Dokud web nepoužívá víc lidí pravidelně, žebříčky počítají vše od začátku (bez týdne / měsíce / roku) a přepínač období se nezobrazuje. Na úvodní stránce je místo „Auto týdne“ „Nejoblíbenější auto“. Zapíná se zpět v `SITE.leaderboardPeriods` (`src/lib/site-config.ts`).
+
 ### 5.2 Ticketing
 **Ve v1 není.** Registrace je jen žádost o účast. Vstupné se řeší mimo aplikaci (jako dosud).
 **Odkaz na předprodej (rozhodnuto 15. 12. 2026):** pořadatel může u eventu vyplnit odkaz na prodej vstupenek u jiné služby (GoOut, Ticketportal…) a krátký popisek; na stránce eventu se ukáže tlačítko „Koupit vstupenky“. Peníze přes ELITEZ nejdou. Vlastní prodej případně později (po ostré zkoušce registrací).

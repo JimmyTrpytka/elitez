@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SITE } from "@/lib/site-config";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -123,9 +124,7 @@ export default async function HomePage() {
               <li key={key} className="flex gap-6 py-6">
                 <span className="font-display text-2xl font-bold text-subtle">0{i + 1}</span>
                 <div>
-                  <p className="font-display text-3xl font-extrabold text-ink uppercase">
-                    {t(`steps.${key}.title`)}
-                  </p>
+                  <p className="font-display text-3xl font-extrabold text-ink uppercase">{t(`steps.${key}.title`)}</p>
                   <p className="mt-1 text-ink-soft">{t(`steps.${key}.text`)}</p>
                 </div>
               </li>
@@ -224,7 +223,7 @@ async function CarOfTheWeekSection() {
       <div className="mx-auto flex min-h-[70svh] w-full max-w-6xl flex-col justify-end px-4 py-16 sm:px-6 sm:py-24">
         <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-ink uppercase">
           <TurboIcon className="h-4 w-4" filled />
-          {t("carOfWeekBadge")}
+          {SITE.leaderboardPeriods ? t("carOfWeekBadge") : t("carOfAllBadge")}
         </span>
         <DisplayHeading as="h2" size="xl" className="max-w-4xl text-white">
           {car.title}
@@ -232,7 +231,11 @@ async function CarOfTheWeekSection() {
         <p className="mt-4 text-lg text-white/80">
           {car.year ? `${car.year} · ` : ""}
           {t("carOfWeekOwner", { name: car.ownerName })} ·{" "}
-          <span className="font-semibold text-accent">{t("carOfWeekTurbos", { count: car.turbos })}</span>
+          <span className="font-semibold text-accent">
+            {SITE.leaderboardPeriods
+              ? t("carOfWeekTurbos", { count: car.turbos })
+              : t("carOfAllTurbos", { count: car.turbos })}
+          </span>
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href={`/v/${car.vehicleId}`} className={buttonClasses("primary", "lg")}>
