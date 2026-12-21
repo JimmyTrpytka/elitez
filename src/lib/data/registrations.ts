@@ -1,4 +1,5 @@
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 import { VEHICLE_PHOTOS_BUCKET, vehiclePhotoPath } from "@/lib/storage";
 import { signAvatarThumbs, signFiles } from "@/lib/storage-sign";
@@ -18,9 +19,8 @@ function firstPhoto(photos: PhotoRow[] | null | undefined): PhotoRow | null {
   )[0];
 }
 
-async function currentUserId(supabase: TypedSupabaseClient): Promise<string | null> {
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
+async function currentUserId(): Promise<string | null> {
+  return (await getCurrentUser())?.id ?? null;
 }
 
 /**
@@ -69,7 +69,7 @@ export type RegistrationFormContext = {
 export async function getRegistrationFormContext(): Promise<RegistrationFormContext | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return null;
   const [{ data: profile }, { data: vehicles }, { data: last }] = await Promise.all([
     supabase
@@ -158,7 +158,7 @@ export type MyEventRegistration = Registration & {
 export async function getMyRegistrationsForEvent(eventId: string): Promise<MyEventRegistration[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const uid = await currentUserId(supabase);
+  const uid = await currentUserId();
   if (!uid) return [];
   const { data } = await supabase
     .from("event_registrations")
@@ -196,7 +196,7 @@ export type MyRegistrationView = Registration & {
 export async function listMyRegistrations(): Promise<MyRegistrationView[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const uid = await currentUserId(supabase);
+  const uid = await currentUserId();
   if (!uid) return [];
   const { data } = await supabase
     .from("event_registrations")

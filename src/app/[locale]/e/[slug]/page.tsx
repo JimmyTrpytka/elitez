@@ -34,9 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/e/[slug]
 export default async function EventDetailPage({ params, searchParams }: PageProps<"/[locale]/e/[slug]">) {
   const tAuth = await getTranslations("Auth");
   return (
-    <Suspense
-      fallback={<p className="mx-auto max-w-5xl px-4 py-14 text-subtle">{tAuth("loading")}</p>}
-    >
+    <Suspense fallback={<p className="mx-auto max-w-5xl px-4 py-14 text-subtle">{tAuth("loading")}</p>}>
       <EventDetail params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -72,19 +70,25 @@ async function EventDetail({
 
   // Automatický překlad textů eventu do jazyka čtenáře (DeepL, s mezipamětí)
   const showOriginal = original === "1";
-  const translated = showOriginal
-    ? null
-    : await translateTexts(
-        [
-          event.description ?? "",
-          event.program ?? "",
-          event.selection_criteria ?? "",
-          event.rules ?? "",
-          event.exhibitor_info ?? "",
-          event.tickets_note ?? "",
-        ],
-        locale === "en" ? "en" : "cs",
-      );
+  const isOrganizer = organizer.some((o) => o.id === event.organizer_id);
+  // Překlad, počet čekajících přihlášek a spolupořadatelé najednou (dřív jedno po druhém)
+  const [translated, pendingCount, cohosts] = await Promise.all([
+    showOriginal
+      ? null
+      : translateTexts(
+          [
+            event.description ?? "",
+            event.program ?? "",
+            event.selection_criteria ?? "",
+            event.rules ?? "",
+            event.exhibitor_info ?? "",
+            event.tickets_note ?? "",
+          ],
+          locale === "en" ? "en" : "cs",
+        ),
+    isOrganizer ? countPendingRegistrations([event.id]).then((c) => c[event.id] ?? 0) : 0,
+    listEventCohosts(event.id),
+  ]);
   const anyTranslated = Boolean(translated?.some((x) => x.translated));
   const sourceLang = translated?.find((x) => x.translated)?.sourceLang ?? null;
   const texts = {
@@ -95,16 +99,9 @@ async function EventDetail({
     exhibitor: translated?.[4]?.text || event.exhibitor_info,
     ticketsNote: translated?.[5]?.text || event.tickets_note,
   };
-  const isOrganizer = organizer.some((o) => o.id === event.organizer_id);
-  const pendingCount = isOrganizer ? ((await countPendingRegistrations([event.id]))[event.id] ?? 0) : 0;
-  const cohosts = await listEventCohosts(event.id);
   const acceptedCohosts = cohosts.filter((c) => c.status === "accepted");
 
-  const place = [
-    event.venue_name,
-    event.venue_address,
-    event.country ? countryName(event.country, locale) : null,
-  ]
+  const place = [event.venue_name, event.venue_address, event.country ? countryName(event.country, locale) : null]
     .filter(Boolean)
     .join(", ");
   // Navigace: podle souřadnic z mapy, jinak podle adresy
@@ -116,18 +113,36 @@ async function EventDetail({
         : null;
 
   const facts: Array<[string, string] | [string, string, string | null]> = [
-    [t("when"), `${formatEventDates(event.starts_at, event.ends_at, locale, event.timezone)}, ${formatTime(event.starts_at, locale, event.timezone)}–${formatTime(event.ends_at, locale, event.timezone)}`],
+    [
+      t("when"),
+      `${formatEventDates(event.starts_at, event.ends_at, locale, event.timezone)}, ${formatTime(event.starts_at, locale, event.timezone)}–${formatTime(event.ends_at, locale, event.timezone)}`,
+    ],
     ...(place ? [[t("where"), place, navigateUrl] as [string, string, string | null]] : []),
     [t("category"), tCat(event.category)],
     ...(event.capacity ? [[t("capacity"), t("capacityValue", { count: event.capacity })] as [string, string]] : []),
     ...(event.registration_opens_at
-      ? [[t("registrationOpens"), formatDateTime(event.registration_opens_at, locale, event.timezone)] as [string, string]]
+      ? [
+          [t("registrationOpens"), formatDateTime(event.registration_opens_at, locale, event.timezone)] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     ...(event.registration_closes_at
-      ? [[t("registrationCloses"), formatDateTime(event.registration_closes_at, locale, event.timezone)] as [string, string]]
+      ? [
+          [t("registrationCloses"), formatDateTime(event.registration_closes_at, locale, event.timezone)] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     ...(event.registration_verified_opens_at && event.verified_head_start_hours > 0
-      ? [[t("verifiedOpens"), formatDateTime(event.registration_verified_opens_at, locale, event.timezone)] as [string, string]]
+      ? [
+          [t("verifiedOpens"), formatDateTime(event.registration_verified_opens_at, locale, event.timezone)] as [
+            string,
+            string,
+          ],
+        ]
       : []),
   ];
 
@@ -196,9 +211,7 @@ async function EventDetail({
 
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
         <div className="mb-8 flex flex-wrap gap-3">
-          {event.status !== "cancelled" && !hasEnded(event.ends_at) ? (
-            <AddToCalendar event={event} />
-          ) : null}
+          {event.status !== "cancelled" && !hasEnded(event.ends_at) ? <AddToCalendar event={event} /> : null}
           <ShareButton title={event.title} />
           <SocialLinks links={event} className="items-center" />
         </div>
@@ -269,9 +282,7 @@ async function EventDetail({
           <section className="mb-12 flex flex-col gap-4 rounded-card bg-night-soft p-6 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div className="min-w-0">
               <p className="font-display text-3xl font-extrabold text-white uppercase">{t("ticketsTitle")}</p>
-              {texts.ticketsNote ? (
-                <p className="mt-1 whitespace-pre-line text-white/75">{texts.ticketsNote}</p>
-              ) : null}
+              {texts.ticketsNote ? <p className="mt-1 whitespace-pre-line text-white/75">{texts.ticketsNote}</p> : null}
             </div>
             <a
               href={event.tickets_url}
@@ -309,18 +320,11 @@ async function EventDetail({
 
         {event.lat !== null && event.lng !== null ? (
           <section className="mb-12">
-            <h2 className="mb-4 font-display text-3xl font-extrabold text-white uppercase">
-              {t("mapTitle")}
-            </h2>
+            <h2 className="mb-4 font-display text-3xl font-extrabold text-white uppercase">{t("mapTitle")}</h2>
             <EventMap lat={event.lat} lng={event.lng} label={t("mapTitle")} />
             {place ? <p className="mt-3 text-night-subtle">{place}</p> : null}
             {navigateUrl ? (
-              <a
-                href={navigateUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={buttonClasses("primary", "md", "mt-4")}
-              >
+              <a href={navigateUrl} target="_blank" rel="noreferrer" className={buttonClasses("primary", "md", "mt-4")}>
                 {t("navigate")}
               </a>
             ) : null}

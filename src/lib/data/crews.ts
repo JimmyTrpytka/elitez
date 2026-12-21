@@ -1,4 +1,5 @@
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 import { CREW_IMAGES_BUCKET, crewImagePath, type PhotoSize } from "@/lib/storage";
 import { signAvatarThumbs, signFiles } from "@/lib/storage-sign";
@@ -173,7 +174,7 @@ export async function listProfileCrews(profileId: string): Promise<ProfileCrew[]
 export async function listMyFoundedCrews(): Promise<Crew[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return [];
   const { data } = await supabase
     .from("crews")

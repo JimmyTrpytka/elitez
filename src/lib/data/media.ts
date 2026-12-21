@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import type { Tables } from "@/lib/supabase/database.types";
 import { signAvatarThumbs } from "@/lib/storage-sign";
 
@@ -47,7 +48,7 @@ export type MediaContext = {
 export async function getMediaContext(eventId: string): Promise<MediaContext | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return null;
   const [{ data: profile }, { data: requests }] = await Promise.all([
     supabase.from("profiles").select("is_creator, username, creator_skills").eq("id", auth.user.id).single(),
@@ -106,7 +107,7 @@ export type MyMediaRequest = MediaRequest & {
 export async function listMyMediaRequests(): Promise<MyMediaRequest[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return [];
   const { data } = await supabase
     .from("event_media_requests")

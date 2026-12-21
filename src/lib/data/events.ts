@@ -48,7 +48,12 @@ const PUBLIC_SELECT = "*, organizer:organizers!events_organizer_id_fkey(name, sl
 // ---------------------------------------------------------------------
 
 /** Zveřejněné eventy pro veřejný seznam (bez konceptů a eventů na pozvánky). */
-export async function listPublicEvents(organizerId?: string, includeCrewOnly = false): Promise<{
+export async function listPublicEvents(
+  organizerId?: string,
+  includeCrewOnly = false,
+  /** Jen nadcházející, nejvýš N (úvodní stránka) – nenačítá a nepodepisuje zbytečně proběhlé eventy */
+  upcomingLimit?: number,
+): Promise<{
   upcoming: EventView[];
   past: EventView[];
 }> {
@@ -74,7 +79,8 @@ export async function listPublicEvents(organizerId?: string, includeCrewOnly = f
       ? query.or(`organizer_id.eq.${organizerId},id.in.(${ids.join(",")})`)
       : query.eq("organizer_id", organizerId);
   }
-  const { data } = await query.order("starts_at", { ascending: true }).limit(200);
+  if (upcomingLimit) query = query.gte("ends_at", new Date().toISOString());
+  const { data } = await query.order("starts_at", { ascending: true }).limit(upcomingLimit ?? 200);
   const all = await withCovers(supabase, data ?? [], ["md"]);
   const now = Date.now();
   return {

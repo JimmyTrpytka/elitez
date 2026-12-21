@@ -1,4 +1,5 @@
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import type { Tables } from "@/lib/supabase/database.types";
 import { AVATARS_BUCKET, PROFILE_MEDIA_BUCKET, profileCoverPath } from "@/lib/storage";
 import { signFiles } from "@/lib/storage-sign";
@@ -29,7 +30,7 @@ async function withAvatar(
 export async function getMyProfile(): Promise<ProfileView | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return null;
 
   const { data } = await supabase

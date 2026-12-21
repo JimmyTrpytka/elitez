@@ -15,5 +15,8 @@ describe("CSV pro Excel", () => {
   });
   it("neutralizuje vzorce", () => {
     expect(toCsv([["=SUM(A1)", "+cmd|x", "+420777"]])).toBe("\uFEFF'=SUM(A1);'+cmd|x;+420777\r\n");
+    expect(toCsv([['-1+HYPERLINK("x")', "+420 777 123 456", "-5"]])).toBe(
+      '\uFEFF"\'-1+HYPERLINK(""x"")";+420 777 123 456;-5\r\n',
+    );
   });
 });

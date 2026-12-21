@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Povolí jen přesměrování v rámci našeho webu (ochrana proti zneužití odkazu). */
 function safeNext(value: string | null): string {
-  if (value && value.startsWith("/") && !value.startsWith("//")) return value;
+  // Zpětné lomítko prohlížeč bere jako „/“ → „/\\evil.com“ by vedlo na cizí web
+  if (value && value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return value;
   return `/${routing.defaultLocale}/account`;
 }
 

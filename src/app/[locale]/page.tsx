@@ -170,7 +170,7 @@ async function PrimaryCta() {
 }
 
 async function UpcomingEvents() {
-  const [t, { upcoming }] = await Promise.all([getTranslations("Home"), listPublicEvents()]);
+  const [t, { upcoming }] = await Promise.all([getTranslations("Home"), listPublicEvents(undefined, false, 3)]);
   if (upcoming.length === 0) {
     return <p className="rounded-card bg-night-soft p-8 text-night-subtle">{t("noEvents")}</p>;
   }

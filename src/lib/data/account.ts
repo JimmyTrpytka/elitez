@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 
 export type MyCounts = {
   vehicles: number;
@@ -33,7 +34,7 @@ function pragueToday(): string {
 export async function getMyCounts(): Promise<MyCounts> {
   const supabase = await createClient();
   if (!supabase) return ZERO;
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) return ZERO;
   const uid = auth.user.id;
   const head = { count: "exact" as const, head: true };

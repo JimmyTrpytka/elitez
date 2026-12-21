@@ -41,6 +41,13 @@ export default async function PublicVehiclePage({ params }: PageProps<"/[locale]
 
 async function PublicVehicle({ params }: { params: PageProps<"/[locale]/v/[id]">["params"] }) {
   const { id } = await params;
+  // Údaje, ke kterým stačí id, se načítají souběžně s vozidlem (dřív až po něm)
+  const rest = Promise.all([
+    getCurrentUser(),
+    getVehicleSocial([id]),
+    listTurboGivers({ vehicleId: id }),
+    isVehicleInMyDreams(id),
+  ]);
   const [t, tVehicle, tMods, locale, vehicle] = await Promise.all([
     getTranslations("PublicVehicle"),
     getTranslations("Vehicle"),
@@ -51,13 +58,7 @@ async function PublicVehicle({ params }: { params: PageProps<"/[locale]/v/[id]">
   // RLS vrátí soukromé vozidlo jen majiteli
   if (!vehicle) notFound();
   const photoIds = vehicle.photos.map((p) => p.id);
-  const [user, photoTurbos, social, givers, inMyDreams] = await Promise.all([
-    getCurrentUser(),
-    getPhotoTurbos(photoIds),
-    getVehicleSocial([vehicle.id]),
-    listTurboGivers({ vehicleId: vehicle.id }),
-    isVehicleInMyDreams(vehicle.id),
-  ]);
+  const [[user, social, givers, inMyDreams], photoTurbos] = await Promise.all([rest, getPhotoTurbos(photoIds)]);
   const isOwner = user?.id === vehicle.owner_id;
   // Turba jen u veřejného vozidla (soukromé vidí jen majitel / pořadatel)
   const showTurbo = vehicle.visibility === "public";

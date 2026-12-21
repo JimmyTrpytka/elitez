@@ -252,3 +252,10 @@ Vlastník projektu **není programátor**. Proto:
 - Pořadatel: `organizer_cancel_registration` / `organizer_delete_registration`, `organizer_cancel_media_request` (upozornění `media_cancelled`) / `organizer_delete_media_request`. UI `RemoveActions` (`src/components/organizer/remove-actions.tsx`).
 - Texty pro média: tabulka `event_media_info` (jen pořadatel), do e-mailu přes `decide_media_request` (`media_info(_en)`). Akce médií teď hned odesílají frontu e-mailů (dřív čekaly na cron).
 - Formátování: `src/lib/richtext.ts` (`parseRich`, `stripRich`, `richToEmailHtml`, testy), zobrazení `RichText`, pole `RichTextareaField`. Uživatelské texty pořadatele zobrazuj přes `RichText`, do náhledů/kalendáře `stripRich`.
+
+## Technické poznámky (audit 21. 12. 2026)
+- Žebříčky: `SITE.leaderboardPeriods = false` → vše od začátku, bez přepínače období, „Nejoblíbenější auto“ na úvodu.
+- `getCurrentUser()` je obalené `cache()` (jedno volání Auth na načtení stránky). V datových funkcích NEvolat `supabase.auth.getUser()` přímo, vždy `getCurrentUser()`.
+- Bezpečnostní hlavičky v `next.config.ts` (`X-Frame-Options: DENY` – web nejde vložit do iframe).
+- `submit_feedback`: nepřihlášení max 30/h, e-mail adminům max 10 připomínek/h (zbytek jen v `/admin`).
+- Zbývá (nízká priorita): `profiles` ukazuje návštěvníkům sloupec `role`; překlad tlačítkem jde i bez přihlášení (spotřeba DeepL); `leaderboard_*` počítají celou tabulku turb (při růstu přepsat / cachovat); pravidla „organizer reads applicants“ volají funkci pro každý řádek.
