@@ -1429,7 +1429,11 @@
       "notFound": "Tohle už není k dispozici.",
       "unknown": "Něco se nepovedlo, zkus to prosím znovu."
     },
-    "doubleTapHint": "dvojklik na fotku = turbo"
+    "doubleTapHint": "dvojklik na fotku = turbo",
+    "given": "Turbo už jsi dal(a)",
+    "givenShort": "Dáno",
+    "removeQuestion": "Tady už turbo máš. Chceš ho opravdu odebrat?",
+    "keep": "Nechat"
   },
   "Leaderboard": {
     "title": "Žebříčky",

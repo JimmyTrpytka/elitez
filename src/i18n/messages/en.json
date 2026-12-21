@@ -1429,7 +1429,11 @@
       "notFound": "This is no longer available.",
       "unknown": "Something went wrong, please try again."
     },
-    "doubleTapHint": "double-tap a photo = turbo"
+    "doubleTapHint": "double-tap a photo = turbo",
+    "given": "You already gave a turbo",
+    "givenShort": "Given",
+    "removeQuestion": "You already gave a turbo here. Do you really want to take it back?",
+    "keep": "Keep it"
   },
   "Leaderboard": {
     "title": "Leaderboards",
