@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { RichText } from "@/components/ui/rich-text";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/dates";
 import type { EventView } from "@/lib/data/events";
@@ -9,7 +10,7 @@ import {
   getRegistrationFormContext,
 } from "@/lib/data/registrations";
 import { attendanceWindowOpen, registrationWindow } from "@/lib/registration-window";
-import { getEventZonesWithCounts, getZoneTexts, localizedText } from "@/lib/data/zones";
+import { getEventZones, getZoneTexts, localizedText } from "@/lib/data/zones";
 import { AttendanceConfirm } from "./attendance-confirm";
 import { RegistrationStatusBadge } from "./status-badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -26,7 +27,7 @@ export async function RegistrationBox({ event }: { event: EventView }) {
     ? await Promise.all([getMyRegistrationsForEvent(event.id), getParticipantInfo(event.id)])
     : [[], null];
   const participantInfo = participantInfoFor(participantTexts, locale);
-  const [tZones, zones] = await Promise.all([getTranslations("Zones"), getEventZonesWithCounts(event.id)]);
+  const [tZones, zones] = await Promise.all([getTranslations("Zones"), getEventZones(event.id)]);
   // Texty zón, kde mám schválenou přihlášku (RLS jiné nevrátí)
   const myZoneIds = [...new Set(mine.filter((r) => r.status === "approved" && r.zone_id).map((r) => r.zone_id!))];
   const zoneTexts = myZoneIds.length ? await getZoneTexts(myZoneIds) : new Map();
@@ -122,20 +123,14 @@ export async function RegistrationBox({ event }: { event: EventView }) {
         ) : null}
         {zones.length && (win.kind === "open" || win.kind === "not_open_yet") ? (
           <ul className="mt-3 flex flex-wrap gap-2">
-            {zones.map((z) => {
-              const left = z.capacity === null ? null : Math.max(0, z.capacity - z.approved);
-              return (
-                <li key={z.id} className="rounded-full bg-white/5 px-3 py-1 text-sm text-white ring-1 ring-white/10">
-                  <span className="font-semibold">{z.name}</span>
-                  {left !== null ? (
-                    <span className={left > 0 ? "text-night-subtle" : "text-accent"}>
-                      {" · "}
-                      {left > 0 ? tZones("chipLeft", { count: left }) : tZones("chipFull")}
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
+            {zones.map((z) => (
+              <li
+                key={z.id}
+                className="rounded-full bg-white/5 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/10"
+              >
+                {z.name}
+              </li>
+            ))}
           </ul>
         ) : null}
       </div>
@@ -143,7 +138,15 @@ export async function RegistrationBox({ event }: { event: EventView }) {
         <div className="rounded-control bg-accent/10 p-4 ring-1 ring-accent/40">
           <p className="font-display text-lg font-extrabold tracking-wide text-accent uppercase">{tZones("paymentTitle")}</p>
           <p className="mt-1 text-xs text-night-subtle">{tZones("paymentHint")}</p>
-          <p className="mt-3 whitespace-pre-line text-white">{paymentInfo}</p>
+          {mine
+            .filter((r) => r.status === "approved" && !r.paid_at)
+            .map((r) => (
+              <p key={r.id} className="mt-3 font-semibold text-accent">
+                {r.vehicle ? `${r.vehicle.make} ${r.vehicle.model} – ` : ""}
+                {tZones("regNumber", { number: r.reg_number })}
+              </p>
+            ))}
+          <RichText text={paymentInfo} className="mt-3 text-white" />
         </div>
       ) : null}
       {myZoneIds.map((zid) => {
@@ -155,7 +158,7 @@ export async function RegistrationBox({ event }: { event: EventView }) {
             <p className="font-display text-lg font-extrabold tracking-wide text-white uppercase">
               {tZones("zoneInfoTitle", { zone: name })}
             </p>
-            <p className="mt-2 whitespace-pre-line text-white/85">{text}</p>
+            <RichText text={text} className="mt-2 text-white/85" />
           </div>
         ) : null;
       })}
@@ -165,7 +168,7 @@ export async function RegistrationBox({ event }: { event: EventView }) {
             {t("participantInfoTitle")}
           </p>
           <p className="mt-1 text-xs text-night-subtle">{t("participantInfoHint")}</p>
-          <p className="mt-3 whitespace-pre-line text-white">{participantInfo}</p>
+          <RichText text={participantInfo} className="mt-3 text-white" />
         </div>
       ) : null}
       {mine.length ? (
@@ -178,6 +181,10 @@ export async function RegistrationBox({ event }: { event: EventView }) {
               <span className="font-semibold text-white">
                 {r.vehicle ? `${r.vehicle.make} ${r.vehicle.model}` : "—"}
                 {r.zone ? <span className="font-normal text-night-subtle"> · {r.zone.name}</span> : null}
+                <span className="font-normal text-night-subtle">
+                  {" · "}
+                  {tZones("regNumberShort", { number: r.reg_number })}
+                </span>
               </span>
               <span className="flex flex-wrap gap-1.5">
                 <RegistrationStatusBadge status={r.status} />

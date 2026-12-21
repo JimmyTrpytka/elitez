@@ -21,6 +21,7 @@ import { Avatar } from "@/components/avatar";
 import { RegistrationDecision } from "@/components/organizer/registration-decision";
 import { RegistrationNote } from "@/components/organizer/registration-note";
 import { RegistrationZone } from "@/components/organizer/registration-zone";
+import { RemoveActions } from "@/components/organizer/remove-actions";
 import { getEventZonesWithCounts } from "@/lib/data/zones";
 import { RegistrationStatusBadge } from "@/components/registrations/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -67,12 +68,14 @@ async function RegistrationDetailContent({
   searchParams: SearchParams;
 }) {
   const [{ id, registrationId }, sp] = await Promise.all([params, searchParams]);
-  const [t, tQuestions, tVehicle, tMods, tReasons, locale, organizer] = await Promise.all([
+  const [t, tQuestions, tVehicle, tMods, tReasons, tZones, tRemoval, locale, organizer] = await Promise.all([
     getTranslations("Applications"),
     getTranslations("Questions"),
     getTranslations("Vehicle"),
     getTranslations("Mods"),
     getTranslations("RejectionReason"),
+    getTranslations("Zones"),
+    getTranslations("Removal"),
     getLocale(),
     getMyOrganizerForEvent(id),
   ]);
@@ -156,6 +159,7 @@ async function RegistrationDetailContent({
             {t("backToList")}
           </Link>
           <RegistrationStatusBadge status={reg.status} />
+          <span className="text-sm font-semibold text-ink">{tZones("regNumber", { number: reg.reg_number })}</span>
           {v?.visibility === "private" ? (
             <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-white">
               {t("privateVehicle")}
@@ -239,6 +243,17 @@ async function RegistrationDetailContent({
             draftStatus={reg.review?.draft_status ?? null}
             holdDecisions={event.hold_decisions}
             nextHref={nextHref}
+          />
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 text-lg font-semibold">{tRemoval("title")}</h2>
+          <RemoveActions
+            key={reg.id}
+            kind="registration"
+            id={reg.id}
+            canCancel={reg.status !== "cancelled"}
+            afterDeleteHref={`/organizer/events/${event.id}/registrations`}
           />
         </Card>
 

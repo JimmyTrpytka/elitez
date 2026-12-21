@@ -116,3 +116,22 @@ export async function listMyMediaRequests(): Promise<MyMediaRequest[]> {
     .limit(100);
   return data ?? [];
 }
+
+export type EventMediaTexts = {
+  approved_body: string | null;
+  approved_body_en: string | null;
+  rejected_body: string | null;
+  rejected_body_en: string | null;
+};
+
+/** Texty e-mailů pro média (RLS: jen pořadatel eventu). */
+export async function getMediaTexts(eventId: string): Promise<EventMediaTexts | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from("event_media_info")
+    .select("approved_body, approved_body_en, rejected_body, rejected_body_en")
+    .eq("event_id", eventId)
+    .maybeSingle();
+  return data;
+}

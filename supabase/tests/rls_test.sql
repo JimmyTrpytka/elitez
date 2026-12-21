@@ -2589,7 +2589,7 @@ end $$;
 reset role;
 
 -- =====================================================================
--- Počet schválených (štítky na kartách eventů): jen počet, jen viditelné eventy
+-- Počet schválených se veřejně neukazuje (připomínky 16. 12.)
 -- =====================================================================
 insert into public.events
   (id, organizer_id, slug, title, starts_at, ends_at, status, access, capacity)
@@ -2605,19 +2605,16 @@ values
   ('00000000-0000-4000-e000-000000000091', '00000000-0000-4000-b000-0000000f0a01',
    '00000000-0000-4000-a000-0000000f0a01', 'approved', '+420777000111', 'f@example.invalid');
 
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-set local role anon;
+-- Obsazenost je interní: funkce počtů už neexistuje, číslo přihlášky se přidělí samo
 do $$ begin
-  if (select approved from public.event_approved_counts(array[
-        '00000000-0000-4000-e000-000000000090'::uuid]) ) is distinct from 1 then
-    raise exception 'FAIL: počet schválených u veřejného eventu nesedí';
+  if exists (select 1 from pg_proc where proname = 'event_approved_counts') then
+    raise exception 'FAIL: veřejná funkce počtů schválených pořád existuje';
   end if;
-  if exists (select 1 from public.event_approved_counts(array[
-        '00000000-0000-4000-e000-000000000091'::uuid])) then
-    raise exception 'FAIL: počet schválených prozradil event na pozvánky';
+  if (select reg_number from public.event_registrations
+      where event_id = '00000000-0000-4000-e000-000000000090') is null then
+    raise exception 'FAIL: přihláška nemá číslo';
   end if;
 end $$;
-reset role;
 
 -- =====================================================================
 -- Zóny a platba registrace (Hala s limitem 1, Venek bez limitu)
@@ -2815,22 +2812,142 @@ do $$ begin
 end $$;
 reset role;
 
--- Návštěvník vidí zóny a počty, ale ne texty zón
+-- Návštěvník vidí zóny, ale ne obsazenost (interní) ani texty zón
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 do $$ begin
   if (select count(*) from public.event_zones where event_id = '00000000-0000-4000-e000-0000000000a0') <> 2 then
     raise exception 'FAIL: návštěvník nevidí zóny eventu';
   end if;
-  if (select approved from public.event_zone_counts('00000000-0000-4000-e000-0000000000a0')
-      where zone_id = '00000000-0000-4000-d000-0000000000a2') <> 1 then
-    raise exception 'FAIL: počty po zónách nesedí';
-  end if;
+  begin perform * from public.event_zone_counts('00000000-0000-4000-e000-0000000000a0');
+    raise exception 'FAIL: návštěvník zjistil obsazenost zón';
+  exception when insufficient_privilege then null; end;
   if exists (select 1 from public.event_zone_texts) then
     raise exception 'FAIL: návštěvník čte texty zón';
   end if;
 end $$;
 reset role;
+
+-- Člen obsazenost nezjistí (prázdný výsledek), pořadatelka ano
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a01","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  if exists (select 1 from public.event_zone_counts('00000000-0000-4000-e000-0000000000a0')) then
+    raise exception 'FAIL: člen vidí obsazenost zón';
+  end if;
+end $$;
+reset role;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  if (select approved from public.event_zone_counts('00000000-0000-4000-e000-0000000000a0')
+      where zone_id = '00000000-0000-4000-d000-0000000000a2') <> 1 then
+    raise exception 'FAIL: počty po zónách nesedí';
+  end if;
+end $$;
+reset role;
+
+-- =====================================================================
+-- Číslo přihlášky, zrušení a smazání přihlášky pořadatelem, texty pro média
+-- =====================================================================
+do $$
+declare
+  v_prefix integer := (extract(year from (now() + interval '60 days') at time zone 'Europe/Prague')::integer % 100);
+begin
+  if exists (select 1 from public.event_registrations
+             where event_id = '00000000-0000-4000-e000-0000000000a0' and reg_number / 100000 <> v_prefix) then
+    raise exception 'FAIL: číslo přihlášky nezačíná rokem eventu';
+  end if;
+  perform set_config('rls.ivan_reg', (select id::text from public.event_registrations
+    where event_id = '00000000-0000-4000-e000-0000000000a0'
+      and user_id = '00000000-0000-4000-a000-0000000d0a02' and status <> 'cancelled'), true);
+end $$;
+
+-- Člen cizí přihlášku nezruší ani nesmaže, číslo si nezmění
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a01","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  begin perform public.organizer_cancel_registration(current_setting('rls.ivan_reg')::uuid, null);
+    raise exception 'FAIL: člen zrušil cizí přihlášku';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  begin perform public.organizer_delete_registration(current_setting('rls.ivan_reg')::uuid);
+    raise exception 'FAIL: člen smazal cizí přihlášku';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  begin perform public.organizer_delete_media_request(gen_random_uuid());
+    raise exception 'FAIL: člen mazal žádost médií';
+  exception when raise_exception then if sqlerrm <> 'not_allowed' then raise; end if; end;
+  begin insert into public.event_media_info (event_id, approved_body) values ('00000000-0000-4000-e000-0000000000a0', 'x');
+    raise exception 'FAIL: člen zapsal texty pro média cizího eventu';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- Pořadatelka zruší Ivanovu přihlášku se zprávou → e-mail; Ivan se přihlásí znovu; nová se smaže bez e-mailu
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+do $$
+declare
+  r public.event_registrations;
+begin
+  r := public.organizer_cancel_registration(current_setting('rls.ivan_reg')::uuid, 'Vystavovatel se odhlásil telefonicky');
+  if r.status <> 'cancelled' or r.cancelled_by <> auth.uid() then
+    raise exception 'FAIL: pořadatelka nezrušila přihlášku';
+  end if;
+  begin perform public.organizer_cancel_registration(current_setting('rls.ivan_reg')::uuid, null);
+    raise exception 'FAIL: šlo zrušit už zrušenou přihlášku';
+  exception when raise_exception then if sqlerrm <> 'not_cancellable' then raise; end if; end;
+  insert into public.event_media_info (event_id, approved_body, rejected_body_en)
+  values ('00000000-0000-4000-e000-0000000000a0', 'Media: vjezd branou B', 'Sorry, limited spots');
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from public.email_outbox
+                 where user_id = '00000000-0000-4000-a000-0000000d0a02'
+                   and template = 'registration_cancelled_by_organizer'
+                   and payload->>'message' = 'Vystavovatel se odhlásil telefonicky') then
+    raise exception 'FAIL: e-mail o zrušení pořadatelem nepřišel';
+  end if;
+end $$;
+
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-0000000d0a02","role":"authenticated"}', true);
+set local role authenticated;
+do $$
+declare
+  r public.event_registrations;
+begin
+  r := public.register_for_event('00000000-0000-4000-e000-0000000000a0',
+    '00000000-0000-4000-b000-0000000d0a02', '+420777000002', 'ivan@example.invalid', null, true, false,
+    '{}'::jsonb, '00000000-0000-4000-d000-0000000000a2');
+  if r.reg_number is null or r.reg_number = (select reg_number from public.event_registrations
+      where id = current_setting('rls.ivan_reg')::uuid) then
+    raise exception 'FAIL: nová přihláška nemá vlastní číslo';
+  end if;
+  perform set_config('rls.ivan_reg2', r.id::text, true);
+end $$;
+reset role;
+
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  perform public.organizer_delete_registration(current_setting('rls.ivan_reg2')::uuid);
+end $$;
+reset role;
+do $$ begin
+  if exists (select 1 from public.event_registrations where id = current_setting('rls.ivan_reg2')::uuid) then
+    raise exception 'FAIL: přihláška nebyla smazána';
+  end if;
+  if (select count(*) from public.email_outbox
+      where user_id = '00000000-0000-4000-a000-0000000d0a02'
+        and template = 'registration_cancelled_by_organizer') <> 1 then
+    raise exception 'FAIL: smazání poslalo e-mail o zrušení';
+  end if;
+end $$;
 
 -- =====================================================================
 -- Nástroje admina: ban, smazání účtu, smazání eventu

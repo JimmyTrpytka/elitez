@@ -135,6 +135,28 @@ describe("e-maily", () => {
     expect(paid.text).toContain("Stavba od 7:00.");
   });
 
+  it("číslo přihlášky (VS) a formátování pořadatele", () => {
+    const mail = renderEmail("registration_approved", "cs", {
+      ...payload,
+      payment_required: true,
+      reg_number: 2700001,
+      payment_info: "Zaplať **500 Kč** do *pátku*",
+    });
+    expect(mail.text).toContain("variabilní symbol): 2700001");
+    expect(mail.text).toContain("Zaplať 500 Kč do pátku");
+    expect(mail.html).toContain("<strong>500 Kč</strong>");
+    expect(mail.html).toContain("<em>pátku</em>");
+  });
+
+  it("zrušení pořadatelem a média: vlastní texty", () => {
+    const cancelled = renderEmail("registration_cancelled_by_organizer", "cs", { ...payload, message: "Domluveno po telefonu" });
+    expect(cancelled.text).toContain("Domluveno po telefonu");
+    const rejected = renderEmail("media_rejected", "en", { ...payload, media_info: "Česky", media_info_en: "Sorry, full" });
+    expect(rejected.text).toContain("Sorry, full");
+    const approved = renderEmail("media_approved", "cs", { ...payload, media_info: "Vstup branou B" });
+    expect(approved.text).toContain("Vstup branou B");
+  });
+
   it("doplní {jmeno} a {event}", () => {
     expect(fillPlaceholders("Ahoj {jmeno} na {event}", "Eva", "Sraz")).toBe("Ahoj Eva na Sraz");
   });

@@ -341,3 +341,28 @@ export async function confirmRegistrationPayment(registrationId: string, paid: b
   refresh();
   return { ok: true };
 }
+
+/** Pořadatel zruší přihlášku (i zaplacenou): člověk dostane e-mail a může se přihlásit znovu. */
+export async function organizerCancelRegistration(registrationId: string, message: string): Promise<SimpleResult> {
+  if (!UUID.test(registrationId)) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("organizer_cancel_registration", {
+    p_registration_id: registrationId,
+    p_message: message.trim().slice(0, 1000),
+  });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}
+
+/** Pořadatel přihlášku úplně smaže (testy, omyly) – bez zprávy. */
+export async function organizerDeleteRegistration(registrationId: string): Promise<SimpleResult> {
+  if (!UUID.test(registrationId)) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("organizer_delete_registration", { p_registration_id: registrationId });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}

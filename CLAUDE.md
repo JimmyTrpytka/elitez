@@ -244,3 +244,11 @@ Vlastník projektu **není programátor**. Proto:
 - Úložiště po smazání čistí server admin klíčem (`removeFolder` – rekurzivně podle složek `{user_id}`, `{vehicle_id}`, `{event_id}`, `{crew_id}`, `{organizer_id}`). Databáze soubory v úložišti sama nesmaže.
 - UI: `src/components/admin/moderation-buttons.tsx` (dvoukrokové potvrzení), stránky `/admin/events`, `/admin/organizers`, ban/smazání v `/admin/users`.
 
+
+## Technické poznámky (připomínky 16. 12. – odpoledne)
+- Mapa: MapLibre 6 hledá worker vedle sebe → po sestavení chyběl (prázdná mapa). `scripts/copy-map-worker.mjs` (predev/prebuild) ho kopíruje do `public/vendor/` (v .gitignore), `MapView` volá `setWorkerUrl`.
+- Obsazenost: `event_approved_counts` zrušena, `event_zone_counts` vrací data jen pořadateli/adminovi. Karty eventů mají jen štítky „otevřená“ / „od data“.
+- `event_registrations.reg_number` (VS, rok eventu ×100000 + pořadí; čítač `registration_counters`, trigger při vložení, nejde změnit), `cancelled_by` (kdo zrušil – rozlišuje upozornění `registration_cancelled_by_organizer` s e-mailem).
+- Pořadatel: `organizer_cancel_registration` / `organizer_delete_registration`, `organizer_cancel_media_request` (upozornění `media_cancelled`) / `organizer_delete_media_request`. UI `RemoveActions` (`src/components/organizer/remove-actions.tsx`).
+- Texty pro média: tabulka `event_media_info` (jen pořadatel), do e-mailu přes `decide_media_request` (`media_info(_en)`). Akce médií teď hned odesílají frontu e-mailů (dřív čekaly na cron).
+- Formátování: `src/lib/richtext.ts` (`parseRich`, `stripRich`, `richToEmailHtml`, testy), zobrazení `RichText`, pole `RichTextareaField`. Uživatelské texty pořadatele zobrazuj přes `RichText`, do náhledů/kalendáře `stripRich`.

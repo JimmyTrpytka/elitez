@@ -71,6 +71,7 @@ async function PrintContent({
           <tr className="border-b-2 border-ink text-left">
             <th className="w-10 py-2 pr-2">#</th>
             <th className="w-10 py-2 pr-2">{t("colArrived")}</th>
+            <th className="py-2 pr-2">{t("colRegNumber")}</th>
             <th className="py-2 pr-2">{t("colVehicle")}</th>
             <th className="py-2 pr-2">{t("colName")}</th>
             <th className="py-2 pr-2">{t("colPhone")}</th>
@@ -84,6 +85,7 @@ async function PrintContent({
               <td className="py-2 pr-2">
                 <span className="inline-block h-4 w-4 border-2 border-ink" aria-hidden />
               </td>
+              <td className="py-2 pr-2 whitespace-nowrap text-subtle">{r.reg_number}</td>
               <td className="py-2 pr-2 font-semibold">
                 {r.vehicle ? `${r.vehicle.make} ${r.vehicle.model}` : "—"}
                 {r.vehicle?.year ? ` (${r.vehicle.year})` : ""}

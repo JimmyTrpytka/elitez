@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { stripRich } from "@/lib/richtext";
 import { createPublicClient } from "@/lib/supabase/server";
 import { AVATARS_BUCKET, EVENT_IMAGES_BUCKET, ORGANIZER_LOGOS_BUCKET, organizerLogoPath, VEHICLE_PHOTOS_BUCKET, eventImagePath, vehiclePhotoPath } from "@/lib/storage";
 import { signFiles } from "@/lib/storage-sign";
@@ -87,7 +88,7 @@ export async function getEventShare(slug: string): Promise<ShareInfo | null> {
   const image = path ? ((await signFiles(supabase, EVENT_IMAGES_BUCKET, [path])).get(path) ?? null) : null;
   return {
     title: data.title,
-    description: short(data.description) || short(data.venue_name) || "ELITEZ",
+    description: short(data.description ? stripRich(data.description) : null) || short(data.venue_name) || "ELITEZ",
     image,
   };
 }

@@ -294,6 +294,7 @@ async function RegistrationsContent({
                   </p>
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 text-sm text-ink-soft">
                     <span>@{r.applicant?.username ?? "—"}</span>
+                    <span className="text-xs text-subtle">{tZones("regNumberShort", { number: r.reg_number })}</span>
                     {r.applicant?.verified_at ? <Badge>Verified</Badge> : null}
                     <span className="ml-auto text-xs text-subtle">
                       {formatDateTime(r.created_at, locale, event.timezone)}

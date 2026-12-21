@@ -30,7 +30,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/o
   let query = supabase
     .from("event_registrations")
     .select(
-      "status, paid_at, contact_phone, contact_email, message, created_at, rejection_reason, answers, attendance_confirmed_at, vehicle:vehicles(make, model, year, category), applicant:profiles!event_registrations_user_id_fkey(username, display_name, verified_at), note:event_registration_notes(note), zone:event_zones!event_registrations_zone_id_fkey(name)",
+      "reg_number, status, paid_at, contact_phone, contact_email, message, created_at, rejection_reason, answers, attendance_confirmed_at, vehicle:vehicles(make, model, year, category), applicant:profiles!event_registrations_user_id_fkey(username, display_name, verified_at), note:event_registration_notes(note), zone:event_zones!event_registrations_zone_id_fkey(name)",
     )
     .eq("event_id", event.id)
     .order("created_at", { ascending: true });
@@ -49,6 +49,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/o
 
   const rows: Array<Array<string | number | null>> = [
     [
+      t("colRegNumber"),
       t("colStatus"),
       ...(event.payment_required ? [t("colPaid")] : []),
       t("colZone"),
@@ -70,6 +71,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/o
     ...(data ?? []).map((r) => {
       const note = Array.isArray(r.note) ? r.note[0] : r.note;
       return [
+        r.reg_number,
         tStatus(r.status),
         ...(event.payment_required ? [r.paid_at ? formatDateTime(r.paid_at, locale, event.timezone) : ""] : []),
         r.zone?.name ?? "",

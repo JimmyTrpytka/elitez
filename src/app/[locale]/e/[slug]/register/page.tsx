@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { RichText } from "@/components/ui/rich-text";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -12,7 +13,7 @@ import {
 import { registrationWindow } from "@/lib/registration-window";
 import { getEventQuestions } from "@/lib/data/questions";
 import { translateTexts } from "@/lib/translate";
-import { getEventZonesWithCounts } from "@/lib/data/zones";
+import { getEventZones } from "@/lib/data/zones";
 import { PageShell } from "@/components/page-shell";
 import { RegistrationForm } from "@/components/registrations/registration-form";
 import { Alert } from "@/components/ui/alert";
@@ -93,7 +94,7 @@ async function RegisterContent({
     : await Promise.all([
         getMyRegistrationsForEvent(event.id),
         getEventQuestions(event.id),
-        getEventZonesWithCounts(event.id),
+        getEventZones(event.id),
       ]);
   const taken = new Set(mine.filter((r) => r.status !== "cancelled").map((r) => r.vehicle_id));
   const vehicles = ctx.vehicles.map((v) => ({ ...v, alreadyRegistered: taken.has(v.id) }));
@@ -111,7 +112,7 @@ async function RegisterContent({
       {exhibitorInfo ? (
         <section className="mb-8 rounded-card border-l-4 border-accent bg-muted p-5">
           <p className="font-display text-xl font-extrabold text-ink uppercase">{tEvents("exhibitorInfoTitle")}</p>
-          <p className="mt-2 leading-relaxed whitespace-pre-line text-ink">{exhibitorInfo}</p>
+          <RichText text={exhibitorInfo} className="mt-2 leading-relaxed text-ink" />
         </section>
       ) : null}
       {blocker ?? (

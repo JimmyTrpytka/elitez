@@ -4,6 +4,7 @@ import type { EventFormValues } from "./event-form";
 import type { EventQuestion } from "@/lib/data/questions";
 import type { EventParticipantTexts } from "@/lib/data/registrations";
 import type { EventZone, EventZoneTexts } from "@/lib/data/zones";
+import type { EventMediaTexts } from "@/lib/data/media";
 
 /** Hodnoty formuláře z uloženého eventu (časy převedené na pražský čas). */
 export function toEventFormValues(
@@ -12,6 +13,7 @@ export function toEventFormValues(
   questions: EventQuestion[] = [],
   zones: EventZone[] = [],
   zoneTexts: Map<string, EventZoneTexts> = new Map(),
+  mediaTexts: EventMediaTexts | null = null,
 ): EventFormValues {
   return {
     id: e.id,
@@ -52,6 +54,10 @@ export function toEventFormValues(
     payment_required: e.payment_required,
     payment_info: texts?.payment_body ?? "",
     payment_info_en: texts?.payment_body_en ?? "",
+    media_approved_info: mediaTexts?.approved_body ?? "",
+    media_approved_info_en: mediaTexts?.approved_body_en ?? "",
+    media_rejected_info: mediaTexts?.rejected_body ?? "",
+    media_rejected_info_en: mediaTexts?.rejected_body_en ?? "",
     zones: zones.map((z) => {
       const zt = zoneTexts.get(z.id);
       return {
@@ -119,6 +125,10 @@ export const EMPTY_EVENT_VALUES: EventFormValues = {
   payment_required: false,
   payment_info: "",
   payment_info_en: "",
+  media_approved_info: "",
+  media_approved_info_en: "",
+  media_rejected_info: "",
+  media_rejected_info_en: "",
   zones: [],
   questions: [],
   social: {},

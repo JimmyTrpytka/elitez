@@ -505,8 +505,6 @@
     "registrations": "Applications",
     "pendingCount": "{count} to review",
     "badgeOpen": "Registration open",
-    "badgeLast": "{left, plural, one {Last spot} other {Last # spots}}",
-    "badgeFull": "Full · waitlist",
     "badgeSoon": "Registration from {date}",
     "ticketsTitle": "Tickets",
     "ticketsButton": "Buy tickets",
@@ -715,7 +713,13 @@
     "paymentRequiredHint": "Approved members get payment instructions by email. Money doesn't go through ELITEZ – confirm the payment on the application with “Paid – confirm” and the member gets a confirmation.",
     "paymentInfoLabel": "Payment instructions",
     "paymentInfoHint": "Account number, amount, reference, deadline… Only approved members see it.",
-    "paymentInfoEnLabel": "Payment instructions in English"
+    "paymentInfoEnLabel": "Payment instructions in English",
+    "mediaApprovedInfoLabel": "E-mail text for approved media",
+    "mediaApprovedInfoHint": "Optional. Added to the accreditation approval e-mail – e.g. which entrance to use, where to pick up a wristband, when the briefing is.",
+    "mediaApprovedInfoEnLabel": "Text for approved media in English",
+    "mediaRejectedInfoLabel": "E-mail text for declined media",
+    "mediaRejectedInfoHint": "Optional. Replaces the default accreditation decline e-mail. If left empty, our friendly default text is sent.",
+    "mediaRejectedInfoEnLabel": "Text for declined media in English"
   },
   "RegistrationStatus": {
     "pending": "Awaiting approval",
@@ -780,9 +784,7 @@
     "minPhotosNote": "The organizer wants at least {min, plural, one {# photo} other {# photos}} of the car to judge it.",
     "participantInfoTitle": "Info for participants",
     "participantInfoHint": "Only approved participants and the organizer can see this.",
-    "zoneLabel": "Where are you applying",
-    "zoneLeft": "{count, plural, one {# spot} other {# spots}} left",
-    "zoneFull": "Full – your application goes to the waitlist"
+    "zoneLabel": "Where are you applying"
   },
   "RegistrationErrors": {
     "not_signed_in": "You are not signed in.",
@@ -982,7 +984,7 @@
     "mediaRejected": {
       "subject": "Accreditation – {event}",
       "heading": "No accreditation this time",
-      "body": "Hi {name},\n\nthe organizer didn't confirm your media accreditation for {event} ({when}) this time. Thanks for your interest – feel free to try again next time."
+      "body": "Hi {name},\n\nthank you so much for wanting to shoot at {event} ({when}). We received a lot of accreditation requests, but we can only accept a limited number of media – we want everyone creating on site to have the best possible conditions, enough space and peace to work. That means we can't say yes to everyone this time, and we weren't able to confirm your request.\n\nPlease don't take it personally – we value your work and would love to see you apply for one of our next events. You're of course welcome to come and enjoy the event as a visitor."
     },
     "organizerMessage": "Message from the organizer:",
     "zoneLine": "Zone: {zone}",
@@ -997,7 +999,19 @@
       "subject": "Confirmed – {event}",
       "heading": "Payment received, you're confirmed",
       "body": "Hi {name},\n\nthe organizer confirmed your payment for {event} ({when}) with {vehicle}. Your participation is confirmed – see you there!"
-    }
+    },
+    "cancelledByOrganizer": {
+      "subject": "Registration cancelled – {event}",
+      "heading": "Your registration was cancelled",
+      "body": "Hi {name},\n\nthe organizer cancelled your registration with {vehicle} for {event} ({when}).\n\nIf you want to take part, you can send a new registration (while registration is open)."
+    },
+    "mediaCancelled": {
+      "subject": "Accreditation cancelled – {event}",
+      "heading": "Your accreditation was cancelled",
+      "body": "Hi {name},\n\nthe organizer cancelled your media accreditation request for {event} ({when}).\n\nIf you want to take part, you can send a new request on the event page."
+    },
+    "regNumber": "Registration number (payment reference): {number}",
+    "greeting": "Hi {name},"
   },
   "Notifications": {
     "title": "Notifications",
@@ -1140,6 +1154,14 @@
         "acceptedText": "{name} accepted a spot in {zone} at {event}. The application is approved.",
         "declinedTitle": "Offer declined",
         "declinedText": "{name} declined a spot in {zone} at {event}. The application is rejected."
+      },
+      "registration_cancelled_by_organizer": {
+        "title": "Registration cancelled by the organizer",
+        "text": "Your registration with {vehicle} for {event} was cancelled by the organizer."
+      },
+      "media_cancelled": {
+        "title": "Accreditation cancelled",
+        "text": "The organizer cancelled your media accreditation request for {event}."
       }
     },
     "openVehicle": "View car",
@@ -1244,7 +1266,8 @@
     "printEmpty": "No approved vehicles yet.",
     "colAttendance": "Attendance confirmed",
     "colZone": "Zone",
-    "colPaid": "Paid"
+    "colPaid": "Paid",
+    "colRegNumber": "Registration no."
   },
   "Beta": {
     "label": "Test version",
@@ -2244,7 +2267,9 @@
     "markPaid": "Paid – confirm",
     "unmarkPaid": "Undo payment",
     "filterLabel": "Filter by zone",
-    "allZones": "All zones"
+    "allZones": "All zones",
+    "regNumber": "Registration no. (payment reference): {number}",
+    "regNumberShort": "no. {number}"
   },
   "AdminModeration": {
     "backToAccount": "← Back to my account",
@@ -2290,5 +2315,29 @@
     "saving": "Saving…",
     "autosaveNote": "Photos and mods save as soon as you add them. “Save” also saves a mod you're still typing.",
     "saveFailed": "Something couldn't be saved – check the mods above and try again."
+  },
+  "Removal": {
+    "cancelRegistration": "Cancel registration",
+    "cancelRegistrationHint": "The registration stays in the list as cancelled and frees up a spot. The person gets an e-mail and can register again.",
+    "cancelMedia": "Cancel accreditation",
+    "cancelMediaHint": "The request stays in the list as cancelled. The person gets an e-mail and can apply again.",
+    "messageLabel": "Message for the person (optional, sent by e-mail)",
+    "confirmCancel": "Yes, cancel",
+    "delete": "Delete",
+    "deleteRegistrationQuestion": "The registration disappears completely, including notes and rating. The person gets no message and can register again. This cannot be undone.",
+    "deleteMediaQuestion": "The request disappears completely. The person gets no message and can apply again. This cannot be undone.",
+    "confirmDelete": "Delete permanently",
+    "back": "Back",
+    "title": "Cancel or delete",
+    "error": "Something went wrong. Please try again."
+  },
+  "RichText": {
+    "toolbar": "Text formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "heading": "Larger heading (whole line)",
+    "headingShort": "Heading",
+    "hint": "Select text and tap. Example: **bold**, *italic*, __underline__."
   }
 }

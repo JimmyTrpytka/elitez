@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { RichText } from "@/components/ui/rich-text";
 import type { Metadata } from "next";
 import { translateTexts } from "@/lib/translate";
 import { getEventShare, shareMetadata } from "@/lib/data/share";
@@ -46,7 +47,7 @@ function TextBlock({ title, text }: { title: string; text: string | null }) {
   return (
     <section className="mb-12">
       <h2 className="mb-4 font-display text-3xl font-extrabold text-white uppercase">{title}</h2>
-      <p className="max-w-3xl leading-relaxed whitespace-pre-line text-white/75">{text}</p>
+      <RichText text={text} className="max-w-3xl leading-relaxed text-white/75" />
     </section>
   );
 }
@@ -240,9 +241,7 @@ async function EventDetail({
         ) : null}
 
         {texts.description ? (
-          <p className="mb-10 max-w-3xl text-lg leading-relaxed whitespace-pre-line text-white/80">
-            {texts.description}
-          </p>
+          <RichText text={texts.description} className="mb-10 max-w-3xl text-lg leading-relaxed text-white/80" />
         ) : null}
 
         <dl className="mb-12 grid gap-x-8 gap-y-6 border-y border-white/10 py-8 sm:grid-cols-2">
@@ -288,7 +287,7 @@ async function EventDetail({
         {texts.exhibitor ? (
           <section className="mb-6 rounded-card border-l-4 border-accent bg-accent/10 p-6 sm:p-8">
             <p className="font-display text-2xl font-extrabold text-accent uppercase">{t("exhibitorInfoTitle")}</p>
-            <p className="mt-3 max-w-3xl leading-relaxed whitespace-pre-line text-white">{texts.exhibitor}</p>
+            <RichText text={texts.exhibitor} className="mt-3 max-w-3xl leading-relaxed text-white" />
           </section>
         ) : null}
 

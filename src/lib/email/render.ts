@@ -3,6 +3,7 @@ import cs from "@/i18n/messages/cs.json";
 import en from "@/i18n/messages/en.json";
 import { formatEventDates } from "@/lib/dates";
 import { fillPlaceholders } from "./placeholders";
+import { richToEmailHtml, stripRich } from "@/lib/richtext";
 
 export { fillPlaceholders };
 
@@ -23,6 +24,8 @@ export type EmailTemplate =
   | "media_request_received"
   | "media_approved"
   | "media_rejected"
+  | "media_cancelled"
+  | "registration_cancelled_by_organizer"
   | "broadcast"
   | "feedback";
 
@@ -47,6 +50,9 @@ export type EmailPayload = {
   payment_required?: boolean | null;
   payment_info?: string | null;
   payment_info_en?: string | null;
+  reg_number?: number | null;
+  media_info?: string | null;
+  media_info_en?: string | null;
   subject?: string;
   body?: string;
   page?: string;
@@ -71,14 +77,9 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** Odstavce s formátováním pořadatele (**tučně**, *kurzíva*, __podtržení__, „# “ nadpis) – vše escapované. */
 function paragraphs(text: string): string {
-  return text
-    .split(/\n{2,}/)
-    .map(
-      (p) =>
-        `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#3a3a3c">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`,
-    )
-    .join("");
+  return richToEmailHtml(text);
 }
 
 
@@ -136,12 +137,14 @@ export function renderEmail(
   const rejectionInfo = pick(payload.rejection_info, payload.rejection_info_en);
   const zoneInfo = pick(payload.zone_info, payload.zone_info_en);
   const paymentInfo = payload.payment_required ? pick(payload.payment_info, payload.payment_info_en) : "";
+  const mediaInfo = pick(payload.media_info, payload.media_info_en);
   // Schválení: zóna, pokyny k platbě (je-li potřeba), text zóny, informace pro účastníky
   const approvedExtras = () => {
     let extra = "";
     if (payload.zone) extra += `\n\n${t("zoneLine", { zone: payload.zone })}`;
     if (payload.payment_required) {
       extra += `\n\n${t("paymentRequired")}`;
+      if (payload.reg_number) extra += `\n**${t("regNumber", { number: String(payload.reg_number) })}**`;
       if (paymentInfo) extra += `\n${paymentInfo}`;
     }
     if (zoneInfo) extra += `\n\n${zoneInfo}`;
@@ -210,13 +213,29 @@ export function renderEmail(
       subject = t("mediaApproved.subject", { event: eventTitle });
       heading = t("mediaApproved.heading");
       text = t("mediaApproved.body", vars);
+      if (mediaInfo) text += `\n\n${mediaInfo}`;
       if (payload.message) text += `\n\n${t("organizerMessage")}\n${payload.message}`;
       button = { label: t("buttonEvent"), url: eventUrl };
       break;
     case "media_rejected":
       subject = t("mediaRejected.subject", { event: eventTitle });
       heading = t("mediaRejected.heading");
-      text = t("mediaRejected.body", vars);
+      // Vlastní text pořadatele nahradí výchozí odmítnutí
+      text = mediaInfo ? `${t("greeting", { name })}\n\n${mediaInfo}` : t("mediaRejected.body", vars);
+      if (payload.message) text += `\n\n${t("organizerMessage")}\n${payload.message}`;
+      button = { label: t("buttonEvent"), url: eventUrl };
+      break;
+    case "media_cancelled":
+      subject = t("mediaCancelled.subject", { event: eventTitle });
+      heading = t("mediaCancelled.heading");
+      text = t("mediaCancelled.body", vars);
+      if (payload.message) text += `\n\n${t("organizerMessage")}\n${payload.message}`;
+      button = { label: t("buttonEvent"), url: eventUrl };
+      break;
+    case "registration_cancelled_by_organizer":
+      subject = t("cancelledByOrganizer.subject", { event: eventTitle });
+      heading = t("cancelledByOrganizer.heading");
+      text = t("cancelledByOrganizer.body", vars);
       if (payload.message) text += `\n\n${t("organizerMessage")}\n${payload.message}`;
       button = { label: t("buttonEvent"), url: eventUrl };
       break;
@@ -255,6 +274,6 @@ export function renderEmail(
   return {
     subject,
     html: layout({ locale, heading, bodyHtml: paragraphs(text), button, footer }),
-    text: `${heading}\n\n${text}\n\n${button.label}: ${button.url}\n\n—\n${footer}`,
+    text: `${heading}\n\n${stripRich(text)}\n\n${button.label}: ${button.url}\n\n—\n${footer}`,
   };
 }

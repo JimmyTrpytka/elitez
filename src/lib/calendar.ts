@@ -1,3 +1,4 @@
+import { stripRich } from "@/lib/richtext";
 /**
  * Přidání eventu do kalendáře: soubor .ics (Apple, Android, Outlook)
  * a odkaz do Google Kalendáře. Časy se ukládají v UTC.
@@ -40,7 +41,8 @@ function fold(line: string): string {
 }
 
 export function buildIcs(e: CalendarEvent, now = new Date()): string {
-  const description = [e.description?.slice(0, 1000), e.url].filter(Boolean).join("\n\n");
+  const plain = e.description ? stripRich(e.description) : null;
+  const description = [plain?.slice(0, 1000), e.url].filter(Boolean).join("\n\n");
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -67,7 +69,7 @@ export function googleCalendarUrl(e: CalendarEvent): string {
     action: "TEMPLATE",
     text: e.title,
     dates: `${icsDate(e.startsAt)}/${icsDate(e.endsAt)}`,
-    details: [e.description?.slice(0, 500), e.url].filter(Boolean).join("\n\n"),
+    details: [e.description ? stripRich(e.description).slice(0, 500) : null, e.url].filter(Boolean).join("\n\n"),
     ...(e.location ? { location: e.location } : {}),
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;

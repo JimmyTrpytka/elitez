@@ -4,16 +4,22 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Field } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import { RichTextareaField } from "@/components/ui/rich-textarea";
+import { EnglishVersion } from "@/components/organizer/english-version";
+
+type MediaTexts = { approved: string; approvedEn: string; rejected: string; rejectedEn: string };
 
 /** Sekce formuláře eventu: přijímáme média? Neomezeně, nebo s limitem míst. */
 export function MediaFields({
   enabled,
   capacity,
   error,
+  texts,
 }: {
   enabled: boolean;
   capacity: string;
   error?: string;
+  texts: MediaTexts;
 }) {
   const t = useTranslations("EventForm");
   const [on, setOn] = useState(enabled);
@@ -76,6 +82,52 @@ export function MediaFields({
           ) : null}
         </fieldset>
       ) : null}
+      {on ? (
+        <>
+          <RichTextareaField
+            label={t("mediaApprovedInfoLabel")}
+            name="media_approved_info"
+            rows={4}
+            maxLength={5000}
+            defaultValue={texts.approved}
+            hint={t("mediaApprovedInfoHint")}
+          />
+          <EnglishVersion summary={t("englishVersion")} hint={t("englishVersionHint")} open={Boolean(texts.approvedEn)}>
+            <RichTextareaField
+              label={t("mediaApprovedInfoEnLabel")}
+              name="media_approved_info_en"
+              rows={4}
+              maxLength={5000}
+              defaultValue={texts.approvedEn}
+            />
+          </EnglishVersion>
+          <RichTextareaField
+            label={t("mediaRejectedInfoLabel")}
+            name="media_rejected_info"
+            rows={4}
+            maxLength={5000}
+            defaultValue={texts.rejected}
+            hint={t("mediaRejectedInfoHint")}
+          />
+          <EnglishVersion summary={t("englishVersion")} hint={t("englishVersionHint")} open={Boolean(texts.rejectedEn)}>
+            <RichTextareaField
+              label={t("mediaRejectedInfoEnLabel")}
+              name="media_rejected_info_en"
+              rows={4}
+              maxLength={5000}
+              defaultValue={texts.rejectedEn}
+            />
+          </EnglishVersion>
+        </>
+      ) : (
+        <>
+          {/* Vypnutá média: texty se zachovají */}
+          <input type="hidden" name="media_approved_info" value={texts.approved} />
+          <input type="hidden" name="media_approved_info_en" value={texts.approvedEn} />
+          <input type="hidden" name="media_rejected_info" value={texts.rejected} />
+          <input type="hidden" name="media_rejected_info_en" value={texts.rejectedEn} />
+        </>
+      )}
     </div>
   );
 }

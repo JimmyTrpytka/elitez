@@ -1,5 +1,6 @@
 "use client";
 
+import { RichText } from "@/components/ui/rich-text";
 import { useKeepValuesSubmit } from "@/components/ui/use-keep-values-submit";
 import { useActionState, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -15,7 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { QuestionFields } from "./question-fields";
 import type { EventQuestion } from "@/lib/data/questions";
 
-export type ZoneOption = { id: string; name: string; capacity: number | null; approved: number };
+export type ZoneOption = { id: string; name: string };
 
 type VehicleOption = {
   id: string;
@@ -161,25 +162,15 @@ export function RegistrationForm({
       {zones.length ? (
         <fieldset className="flex flex-col gap-2" data-field="zone_id">
           <legend className="mb-2 text-sm font-medium text-ink">{t("zoneLabel")}</legend>
-          {zones.map((z) => {
-            const left = z.capacity === null ? null : Math.max(0, z.capacity - z.approved);
-            return (
-              <label
-                key={z.id}
-                className="flex cursor-pointer items-center gap-3 rounded-control border border-line p-3 transition-colors has-[:checked]:border-ink has-[:checked]:bg-muted"
-              >
-                <input type="radio" name="zone_id" value={z.id} required className="h-5 w-5 shrink-0 accent-ink" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink">{z.name}</span>
-                  {left !== null ? (
-                    <span className="text-sm text-subtle">
-                      {left > 0 ? t("zoneLeft", { count: left }) : t("zoneFull")}
-                    </span>
-                  ) : null}
-                </span>
-              </label>
-            );
-          })}
+          {zones.map((z) => (
+            <label
+              key={z.id}
+              className="flex cursor-pointer items-center gap-3 rounded-control border border-line p-3 transition-colors has-[:checked]:border-ink has-[:checked]:bg-muted"
+            >
+              <input type="radio" name="zone_id" value={z.id} required className="h-5 w-5 shrink-0 accent-ink" />
+              <span className="min-w-0 flex-1 font-semibold text-ink">{z.name}</span>
+            </label>
+          ))}
           <FieldMessage id="zone-message" error={errorFor("zone_id")} />
         </fieldset>
       ) : null}
@@ -224,7 +215,7 @@ export function RegistrationForm({
       {selectionCriteria ? (
         <div className="rounded-control bg-muted p-4">
           <p className="mb-1 text-sm font-semibold text-ink">{t("selectionTitle")}</p>
-          <p className="text-sm whitespace-pre-line text-ink-soft">{selectionCriteria}</p>
+          <RichText text={selectionCriteria} className="text-sm text-ink-soft" />
         </div>
       ) : null}
 

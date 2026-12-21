@@ -94,6 +94,7 @@ async function MyRegistrationsList({
                         : ""}
                       {r.vehicle ? ` · ${r.vehicle.make} ${r.vehicle.model}` : ""}
                       {r.zone ? ` · ${r.zone.name}` : ""}
+                      {` · ${tZones("regNumberShort", { number: r.reg_number })}`}
                     </p>
                   </div>
                   <div className="flex flex-wrap justify-end gap-1.5">
@@ -118,6 +119,9 @@ async function MyRegistrationsList({
                       : tZones("awaitingPaymentText")
                     : t(`statusText.${r.status}`)}
                 </p>
+                {r.status === "approved" && r.event?.payment_required && !r.paid_at ? (
+                  <p className="text-sm font-semibold text-ink">{tZones("regNumber", { number: r.reg_number })}</p>
+                ) : null}
                 {r.offered_zone && (r.status === "pending" || r.status === "waitlist") && r.canEdit ? (
                   <ZoneOffer
                     registrationId={r.id}

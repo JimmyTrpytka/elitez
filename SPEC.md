@@ -231,6 +231,13 @@ Cíl: registrace na Trojhalí (stovky přihlášek, výběr ~200 aut) musí být
 - **Smazání účtu** (nevratné): účet a všechna jeho data včetně fotek. Nejde u admina ani u pořadatele s eventy (sám nebo přes crew, kterou založil).
 - Mazání jednotlivých věcí (fotka, auto, portfolio, sen) adminem zatím ne.
 
+### 5.1n Připomínky 16. 12. 2026 (rozhodnuto 21. 12. 2026)
+- **Obsazenost je interní:** veřejně (karty eventů, přihláška, zóny) se ukazuje jen kapacita, ne počet volných míst ani „plno“. Počty vidí jen pořadatel.
+- **Číslo přihlášky = variabilní symbol:** rok eventu + pořadí (např. 2700001), unikátní napříč webem, nemění se. Je v e-mailu se schválením a pokyny k platbě, v přehledu přihlášek, exportu, tisku a u člena.
+- **Pořadatel ruší a maže přihlášky i žádosti médií:** „Zrušit“ = zůstane v přehledu jako zrušené, uvolní místo, člověk dostane e-mail (s volitelnou zprávou) a může se přihlásit znovu. „Smazat“ = zmizí úplně, bez zprávy (testy, omyly).
+- **Texty e-mailů pro média:** u eventu s akreditacemi vlastní text pro schválená a odmítnutá média (česky + anglicky). Bez vlastního textu se odmítnutým pošle laskavý výchozí text.
+- **Formátování textu:** tlačítka Tučně / Kurzíva / Podtržení / Nadpis nad textovými poli formuláře eventu (popis, program, pravidla, informace pro vystavovatele a účastníky, texty e-mailů). Zobrazí se na webu i v e-mailech.
+
 ### 5.2 Ticketing
 **Ve v1 není.** Registrace je jen žádost o účast. Vstupné se řeší mimo aplikaci (jako dosud).
 **Odkaz na předprodej (rozhodnuto 15. 12. 2026):** pořadatel může u eventu vyplnit odkaz na prodej vstupenek u jiné služby (GoOut, Ticketportal…) a krátký popisek; na stránce eventu se ukáže tlačítko „Koupit vstupenky“. Peníze přes ELITEZ nejdou. Vlastní prodej případně později (po ostré zkoušce registrací).

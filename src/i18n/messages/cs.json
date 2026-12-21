@@ -505,8 +505,6 @@
     "registrations": "Přihlášky",
     "pendingCount": "{count} ke schválení",
     "badgeOpen": "Registrace otevřená",
-    "badgeLast": "{left, plural, one {Poslední místo} few {Poslední # místa} other {Posledních # míst}}",
-    "badgeFull": "Plno · čekací listina",
     "badgeSoon": "Registrace od {date}",
     "ticketsTitle": "Vstupenky",
     "ticketsButton": "Koupit vstupenky",
@@ -715,7 +713,13 @@
     "paymentRequiredHint": "Schválený člen dostane e-mailem pokyny k platbě. Peníze nejdou přes ELITEZ – platbu potvrdíš u přihlášky tlačítkem „Zaplaceno – potvrdit“ a člen dostane potvrzení.",
     "paymentInfoLabel": "Pokyny k platbě",
     "paymentInfoHint": "Číslo účtu, částka, variabilní symbol, do kdy zaplatit… Uvidí jen schválení.",
-    "paymentInfoEnLabel": "Pokyny k platbě anglicky"
+    "paymentInfoEnLabel": "Pokyny k platbě anglicky",
+    "mediaApprovedInfoLabel": "Text e-mailu pro schválená média",
+    "mediaApprovedInfoHint": "Nepovinné. Přidá se do e-mailu o schválení akreditace – např. kudy na akci vstoupit, kde vyzvednout pásku, kdy je briefing.",
+    "mediaApprovedInfoEnLabel": "Text pro schválená média anglicky",
+    "mediaRejectedInfoLabel": "Text e-mailu pro odmítnutá média",
+    "mediaRejectedInfoHint": "Nepovinné. Nahradí výchozí text e-mailu o odmítnutí akreditace. Když ho nevyplníš, pošle se náš laskavý výchozí text.",
+    "mediaRejectedInfoEnLabel": "Text pro odmítnutá média anglicky"
   },
   "RegistrationStatus": {
     "pending": "Čeká na schválení",
@@ -780,9 +784,7 @@
     "minPhotosNote": "Pořadatel chce u auta aspoň {min, plural, one {# fotku} few {# fotky} other {# fotek}}, aby ho mohl posoudit.",
     "participantInfoTitle": "Informace pro účastníky",
     "participantInfoHint": "Vidí je jen schválení účastníci a pořadatel.",
-    "zoneLabel": "Kam se hlásíš",
-    "zoneLeft": "Volno {count, plural, one {# místo} few {# místa} other {# míst}}",
-    "zoneFull": "Plno – přihláška půjde na čekací listinu"
+    "zoneLabel": "Kam se hlásíš"
   },
   "RegistrationErrors": {
     "not_signed_in": "Nejsi přihlášen(a).",
@@ -982,7 +984,7 @@
     "mediaRejected": {
       "subject": "Akreditace – {event}",
       "heading": "Tentokrát bez akreditace",
-      "body": "Ahoj {name},\n\npořadatel tentokrát nepotvrdil tvou akreditaci médií na {event} ({when}). Děkujeme za zájem a budeme rádi, když to zkusíš příště."
+      "body": "Ahoj {name},\n\nmoc děkujeme za zájem fotit a točit na {event} ({when}). Žádostí o akreditaci přišlo opravdu hodně, ale médií můžeme přijmout jen omezený počet – chceme, aby ti, kdo na místě tvoří, měli co nejlepší podmínky, dost prostoru a klid na práci. Proto tentokrát nemůžeme vyhovět všem a tvou žádost jsme potvrdit nemohli.\n\nNeber to prosím osobně – tvé práce si vážíme a budeme moc rádi, když se přihlásíš na některý z dalších eventů. Na akci se samozřejmě můžeš přijít podívat i jako návštěvník."
     },
     "organizerMessage": "Zpráva od pořadatele:",
     "zoneLine": "Zóna: {zone}",
@@ -997,7 +999,19 @@
       "subject": "Potvrzeno – {event}",
       "heading": "Platba dorazila, účast je potvrzená",
       "body": "Ahoj {name},\n\npořadatel potvrdil platbu za {event} ({when}) s vozidlem {vehicle}. Účast je potvrzená, těšíme se na tebe!"
-    }
+    },
+    "cancelledByOrganizer": {
+      "subject": "Přihláška zrušena – {event}",
+      "heading": "Přihláška byla zrušena",
+      "body": "Ahoj {name},\n\npořadatel zrušil tvou přihlášku s vozidlem {vehicle} na {event} ({when}).\n\nPokud se chceš zúčastnit, můžeš poslat novou přihlášku (dokud je registrace otevřená)."
+    },
+    "mediaCancelled": {
+      "subject": "Akreditace zrušena – {event}",
+      "heading": "Akreditace byla zrušena",
+      "body": "Ahoj {name},\n\npořadatel zrušil tvou žádost o akreditaci médií na {event} ({when}).\n\nPokud se chceš zúčastnit, můžeš poslat novou žádost na stránce eventu."
+    },
+    "regNumber": "Číslo přihlášky (variabilní symbol): {number}",
+    "greeting": "Ahoj {name},"
   },
   "Notifications": {
     "title": "Upozornění",
@@ -1140,6 +1154,14 @@
         "acceptedText": "{name} přijal(a) místo v zóně {zone} na {event}. Přihláška je schválená.",
         "declinedTitle": "Nabídka odmítnuta",
         "declinedText": "{name} odmítl(a) místo v zóně {zone} na {event}. Přihláška je zamítnutá."
+      },
+      "registration_cancelled_by_organizer": {
+        "title": "Pořadatel zrušil přihlášku",
+        "text": "Tvoje přihláška s vozidlem {vehicle} na {event} byla zrušena pořadatelem."
+      },
+      "media_cancelled": {
+        "title": "Akreditace zrušena",
+        "text": "Pořadatel zrušil tvou žádost o akreditaci médií na {event}."
       }
     },
     "openVehicle": "Zobrazit auto",
@@ -1244,7 +1266,8 @@
     "printEmpty": "Zatím nejsou žádná schválená vozidla.",
     "colAttendance": "Účast potvrzena",
     "colZone": "Zóna",
-    "colPaid": "Zaplaceno"
+    "colPaid": "Zaplaceno",
+    "colRegNumber": "Č. přihlášky (VS)"
   },
   "Beta": {
     "label": "Testovací verze",
@@ -2244,7 +2267,9 @@
     "markPaid": "Zaplaceno – potvrdit",
     "unmarkPaid": "Zrušit označení platby",
     "filterLabel": "Filtr podle zóny",
-    "allZones": "Všechny zóny"
+    "allZones": "Všechny zóny",
+    "regNumber": "Číslo přihlášky (VS): {number}",
+    "regNumberShort": "č. {number}"
   },
   "AdminModeration": {
     "backToAccount": "← Zpět na můj účet",
@@ -2290,5 +2315,29 @@
     "saving": "Ukládám…",
     "autosaveNote": "Fotky a úpravy se ukládají hned po přidání. „Uložit“ uloží i rozepsanou úpravu.",
     "saveFailed": "Něco se nepodařilo uložit – zkontroluj úpravy výše a zkus to znovu."
+  },
+  "Removal": {
+    "cancelRegistration": "Zrušit přihlášku",
+    "cancelRegistrationHint": "Přihláška zůstane v přehledu jako zrušená a uvolní místo. Člověk dostane e-mail a může se přihlásit znovu.",
+    "cancelMedia": "Zrušit akreditaci",
+    "cancelMediaHint": "Žádost zůstane v přehledu jako zrušená. Člověk dostane e-mail a může požádat znovu.",
+    "messageLabel": "Zpráva pro člověka (nepovinné, přijde v e-mailu)",
+    "confirmCancel": "Ano, zrušit",
+    "delete": "Smazat",
+    "deleteRegistrationQuestion": "Přihláška zmizí úplně, i s poznámkami a hodnocením. Člověk žádnou zprávu nedostane a může se přihlásit znovu. Smazání nejde vrátit.",
+    "deleteMediaQuestion": "Žádost zmizí úplně. Člověk žádnou zprávu nedostane a může požádat znovu. Smazání nejde vrátit.",
+    "confirmDelete": "Smazat natrvalo",
+    "back": "Zpět",
+    "title": "Zrušit nebo smazat",
+    "error": "Nepovedlo se to. Zkus to prosím znovu."
+  },
+  "RichText": {
+    "toolbar": "Formátování textu",
+    "bold": "Tučně",
+    "italic": "Kurzíva",
+    "underline": "Podtržení",
+    "heading": "Větší nadpis (celý řádek)",
+    "headingShort": "Nadpis",
+    "hint": "Označ text a klepni. Ukázka: **tučně**, *kurzíva*, __podtržení__."
   }
 }

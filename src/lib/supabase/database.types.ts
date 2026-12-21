@@ -479,6 +479,41 @@ export type Database = {
           },
         ]
       }
+      event_media_info: {
+        Row: {
+          approved_body: string | null
+          approved_body_en: string | null
+          event_id: string
+          rejected_body: string | null
+          rejected_body_en: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved_body?: string | null
+          approved_body_en?: string | null
+          event_id: string
+          rejected_body?: string | null
+          rejected_body_en?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_body?: string | null
+          approved_body_en?: string | null
+          event_id?: string
+          rejected_body?: string | null
+          rejected_body_en?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_media_info_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_participant_info: {
         Row: {
           body: string | null
@@ -714,6 +749,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -748,6 +785,8 @@ export type Database = {
           answers?: Json
           attendance_confirmed_at?: string | null
           cancelled_at?: string | null
+          cancelled_by?: string | null
+          reg_number?: number
           confirm_requested_at?: string | null
           consent_at?: string
           contact_email: string
@@ -782,6 +821,8 @@ export type Database = {
           answers?: Json
           attendance_confirmed_at?: string | null
           cancelled_at?: string | null
+          cancelled_by?: string | null
+          reg_number?: number
           confirm_requested_at?: string | null
           consent_at?: string
           contact_email?: string
@@ -2091,6 +2132,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -2198,6 +2241,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -2288,6 +2333,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -2407,6 +2454,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -2455,13 +2504,6 @@ export type Database = {
           p_user_id: string
         }
         Returns: undefined
-      }
-      event_approved_counts: {
-        Args: { p_event_ids: string[] }
-        Returns: {
-          approved: number
-          event_id: string
-        }[]
       }
       event_audience: {
         Args: { p_event: Database["public"]["Tables"]["events"]["Row"] }
@@ -2738,6 +2780,22 @@ export type Database = {
         Args: { p_registration_id: string; p_zone_id: string }
         Returns: Database["public"]["Tables"]["event_registrations"]["Row"]
       }
+      organizer_cancel_media_request: {
+        Args: { p_message?: string; p_request_id: string }
+        Returns: Database["public"]["Tables"]["event_media_requests"]["Row"]
+      }
+      organizer_cancel_registration: {
+        Args: { p_message?: string; p_registration_id: string }
+        Returns: Database["public"]["Tables"]["event_registrations"]["Row"]
+      }
+      organizer_delete_media_request: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
+      organizer_delete_registration: {
+        Args: { p_registration_id: string }
+        Returns: undefined
+      }
       register_for_event: {
         Args: {
           p_answers?: Json
@@ -2754,6 +2812,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -2809,6 +2869,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -2891,6 +2953,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -3058,6 +3122,8 @@ export type Database = {
           answers: Json
           attendance_confirmed_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
+          reg_number: number
           confirm_requested_at: string | null
           consent_at: string
           contact_email: string
@@ -3199,6 +3265,8 @@ export type Database = {
         | "registration_zone_offered"
         | "registration_offer_answered"
         | "registration_paid"
+        | "registration_cancelled_by_organizer"
+        | "media_cancelled"
       organizer_status: "pending" | "approved" | "suspended"
       registration_status:
         | "pending"
@@ -3422,6 +3490,8 @@ export const Constants = {
         "registration_zone_offered",
         "registration_offer_answered",
         "registration_paid",
+        "registration_cancelled_by_organizer",
+        "media_cancelled",
       ],
       organizer_status: ["pending", "approved", "suspended"],
       registration_status: [

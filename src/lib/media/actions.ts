@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { processEmailOutbox } from "@/lib/email/outbox";
 import { createClient } from "@/lib/supabase/server";
 import { CREATOR_SKILLS } from "@/lib/portfolio/skills";
 
@@ -34,8 +36,12 @@ function toErrorKey(message: string | undefined): MediaErrorKey {
   return (KNOWN_ERRORS as readonly string[]).includes(message ?? "") ? (message as MediaErrorKey) : "generic";
 }
 
+/** Po změně: obnovit stránky a hned odeslat frontu e-mailů (jinak by čekala na denní cron). */
 function refresh() {
   revalidatePath("/", "layout");
+  after(async () => {
+    await processEmailOutbox();
+  });
 }
 
 /** Žádost o akreditaci médií (kontroly dělá databázová funkce request_media). */
@@ -88,6 +94,31 @@ export async function decideMediaRequest(input: {
     p_decision: input.decision,
     p_message: input.message?.slice(0, 1000),
   });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}
+
+/** Pořadatel zruší žádost médií: člověk dostane e-mail a může požádat znovu. */
+export async function organizerCancelMediaRequest(requestId: string, message: string): Promise<MediaResult> {
+  if (!UUID.test(requestId)) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("organizer_cancel_media_request", {
+    p_request_id: requestId,
+    p_message: message.trim().slice(0, 1000),
+  });
+  if (error) return { ok: false, error: toErrorKey(error.message) };
+  refresh();
+  return { ok: true };
+}
+
+/** Pořadatel žádost médií úplně smaže (testy, omyly) – bez zprávy. */
+export async function organizerDeleteMediaRequest(requestId: string): Promise<MediaResult> {
+  if (!UUID.test(requestId)) return { ok: false, error: "not_allowed" };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "generic" };
+  const { error } = await supabase.rpc("organizer_delete_media_request", { p_request_id: requestId });
   if (error) return { ok: false, error: toErrorKey(error.message) };
   refresh();
   return { ok: true };

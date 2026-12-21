@@ -227,7 +227,8 @@ async function NotificationsList() {
         };
       }
       case "media_approved":
-      case "media_rejected": {
+      case "media_rejected":
+      case "media_cancelled": {
         const v = { event: p.event_title ?? "" };
         const text = t(`types.${n.type}.text`, v);
         return {
@@ -321,6 +322,16 @@ async function NotificationsList() {
               ? `/organizer/events/${p.event_id}/registrations/${p.registration_id}?status=all`
               : "/organizer",
           linkLabel: t("openApplication"),
+          eventTitle: p.event_title,
+        };
+      }
+      case "registration_cancelled_by_organizer": {
+        const text = t("types.registration_cancelled_by_organizer.text", vars);
+        return {
+          title: t("types.registration_cancelled_by_organizer.title", vars),
+          text: p.message ? `${text} ${t("organizerMessage", { message: p.message })}` : text,
+          href: p.event_slug ? `/e/${p.event_slug}` : "/account/registrations",
+          linkLabel: t("openEvent"),
           eventTitle: p.event_title,
         };
       }

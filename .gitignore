@@ -42,3 +42,6 @@ next-env.d.ts
 
 # ale vzor bez hodnot se commituje
 !.env.example
+
+# pomocný skript mapy (kopíruje se při sestavení)
+/public/vendor/

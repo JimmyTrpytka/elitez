@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { decideMediaRequest, type MediaErrorKey } from "@/lib/media/actions";
 import type { MediaStatus } from "@/lib/data/media";
 import { cn } from "@/lib/cn";
+import { RemoveActions } from "@/components/organizer/remove-actions";
 
 export type OrganizerMediaItem = {
   id: string;
@@ -52,7 +53,11 @@ function MediaRow({ item }: { item: OrganizerMediaItem }) {
   const decide = (decision: "approved" | "rejected" | "pending") => {
     setError(null);
     startTransition(async () => {
-      const res = await decideMediaRequest({ requestId: item.id, decision, message });
+      const res = await decideMediaRequest({
+        requestId: item.id,
+        decision,
+        message,
+      });
       if (res.ok) {
         setMessage("");
         router.refresh();
@@ -75,7 +80,9 @@ function MediaRow({ item }: { item: OrganizerMediaItem }) {
             )}
           </p>
           <p className="text-sm text-ink-soft">
-            {item.skills.map((s) => (s === "photo" || s === "video" || s === "drone" ? t(`skills.${s}`) : s)).join(" · ") || "—"}
+            {item.skills
+              .map((s) => (s === "photo" || s === "video" || s === "drone" ? t(`skills.${s}`) : s))
+              .join(" · ") || "—"}
           </p>
         </div>
         <span className={cn("rounded-full px-3 py-1 text-xs font-bold", STATUS_STYLE[item.status])}>
@@ -83,9 +90,13 @@ function MediaRow({ item }: { item: OrganizerMediaItem }) {
         </span>
       </div>
       <p className="text-sm text-ink-soft">
-        <a href={`tel:${item.phone}`} className="underline underline-offset-4">{item.phone}</a>
+        <a href={`tel:${item.phone}`} className="underline underline-offset-4">
+          {item.phone}
+        </a>
         {" · "}
-        <a href={`mailto:${item.email}`} className="underline underline-offset-4">{item.email}</a>
+        <a href={`mailto:${item.email}`} className="underline underline-offset-4">
+          {item.email}
+        </a>
       </p>
       {item.message ? <p className="rounded-control bg-muted p-3 text-sm text-ink">{item.message}</p> : null}
       {item.decisionMessage ? (
@@ -94,46 +105,53 @@ function MediaRow({ item }: { item: OrganizerMediaItem }) {
         </p>
       ) : null}
       {error ? <Alert tone="error">{tErrors(error)}</Alert> : null}
-      <input
-        type="text"
-        value={message}
-        maxLength={1000}
-        onChange={(e) => setMessage(e.target.value)}
-        placeholder={t("decisionPlaceholder")}
-        aria-label={t("decisionPlaceholder")}
-        className="h-10 w-full rounded-control border border-line px-3 text-sm text-ink placeholder:text-subtle focus:border-ink focus:outline-none"
-      />
-      <div className="flex flex-wrap gap-2">
-        {item.status !== "approved" ? (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => decide("approved")}
-            className="h-10 rounded-full bg-accent px-4 text-sm font-semibold text-ink disabled:opacity-50"
-          >
-            {t("approve")}
-          </button>
-        ) : null}
-        {item.status !== "rejected" ? (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => decide("rejected")}
-            className="h-10 rounded-full border border-line px-4 text-sm font-semibold text-danger disabled:opacity-50"
-          >
-            {t("reject")}
-          </button>
-        ) : null}
-        {item.status !== "pending" ? (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => decide("pending")}
-            className="h-10 px-2 text-sm font-semibold text-ink underline underline-offset-4 disabled:opacity-50"
-          >
-            {t("backToPending")}
-          </button>
-        ) : null}
+      {item.status !== "cancelled" ? (
+        <>
+          <input
+            type="text"
+            value={message}
+            maxLength={1000}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder={t("decisionPlaceholder")}
+            aria-label={t("decisionPlaceholder")}
+            className="h-10 w-full rounded-control border border-line px-3 text-sm text-ink placeholder:text-subtle focus:border-ink focus:outline-none"
+          />
+          <div className="flex flex-wrap gap-2">
+            {item.status !== "approved" ? (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => decide("approved")}
+                className="h-10 rounded-full bg-accent px-4 text-sm font-semibold text-ink disabled:opacity-50"
+              >
+                {t("approve")}
+              </button>
+            ) : null}
+            {item.status !== "rejected" ? (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => decide("rejected")}
+                className="h-10 rounded-full border border-line px-4 text-sm font-semibold text-danger disabled:opacity-50"
+              >
+                {t("reject")}
+              </button>
+            ) : null}
+            {item.status !== "pending" ? (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => decide("pending")}
+                className="h-10 px-2 text-sm font-semibold text-ink underline underline-offset-4 disabled:opacity-50"
+              >
+                {t("backToPending")}
+              </button>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+      <div className="border-t border-line pt-3">
+        <RemoveActions kind="media" id={item.id} canCancel={item.status !== "cancelled"} />
       </div>
     </li>
   );

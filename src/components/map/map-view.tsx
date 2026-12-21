@@ -43,6 +43,8 @@ export function MapView({
     void (async () => {
       const lib = await import("maplibre-gl");
       if (cancelled || !containerRef.current) return;
+      // Pomocný skript mapy leží v public/vendor (scripts/copy-map-worker.mjs).
+      lib.setWorkerUrl(`/vendor/maplibre-gl-worker.js?v=${lib.getVersion()}`);
       libRef.current = lib;
       const start = initialPoint.current;
       const map = new lib.Map({

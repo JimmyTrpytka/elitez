@@ -267,6 +267,14 @@ export async function saveEvent(
     return { status: "error", error: "tooLong" };
   if ((participantTexts.rejection_body?.length ?? 0) > 3000 || (participantTexts.rejection_body_en?.length ?? 0) > 3000)
     return { status: "error", error: "tooLong" };
+  // Texty e-mailů pro média (schválení / odmítnutí, česky + anglicky)
+  const mediaTexts = {
+    approved_body: emptyToNull(text(formData, "media_approved_info").trim()),
+    approved_body_en: emptyToNull(text(formData, "media_approved_info_en").trim()),
+    rejected_body: emptyToNull(text(formData, "media_rejected_info").trim()),
+    rejected_body_en: emptyToNull(text(formData, "media_rejected_info_en").trim()),
+  };
+  if (Object.values(mediaTexts).some((v) => (v?.length ?? 0) > 5000)) return { status: "error", error: "tooLong" };
   // Vstupenky (prodej mimo ELITEZ – jen odkaz) a informace pro vystavovatele
   const ticketsUrl = normalizeUrl(text(formData, "tickets_url"));
   if (ticketsUrl === undefined || (ticketsUrl && !ticketsUrl.startsWith("https://")))
@@ -376,6 +384,14 @@ export async function saveEvent(
       })
     : await ctx.supabase.from("event_participant_info").delete().eq("event_id", eventId);
   if (infoError) return { status: "error", error: "generic" };
+
+  // Texty e-mailů pro média (čte jen pořadatel; do e-mailu je vloží databáze)
+  const { error: mediaInfoError } = Object.values(mediaTexts).some(Boolean)
+    ? await ctx.supabase
+        .from("event_media_info")
+        .upsert({ event_id: eventId, ...mediaTexts, updated_at: new Date().toISOString() })
+    : await ctx.supabase.from("event_media_info").delete().eq("event_id", eventId);
+  if (mediaInfoError) return { status: "error", error: "generic" };
 
   // Vlastní otázky: smazat odebrané, upravit stávající, přidat nové (pořadí podle editoru)
   const { data: existing } = await ctx.supabase
@@ -502,6 +518,14 @@ export async function duplicateEvent(eventId: string, localeValue: string): Prom
     .maybeSingle();
   if (info) {
     await ctx.supabase.from("event_participant_info").insert({ event_id: result.id, ...info });
+  }
+  const { data: mediaInfo } = await ctx.supabase
+    .from("event_media_info")
+    .select("approved_body, approved_body_en, rejected_body, rejected_body_en")
+    .eq("event_id", eventId)
+    .maybeSingle();
+  if (mediaInfo) {
+    await ctx.supabase.from("event_media_info").insert({ event_id: result.id, ...mediaInfo });
   }
 
   // Vlastní otázky se kopírují taky

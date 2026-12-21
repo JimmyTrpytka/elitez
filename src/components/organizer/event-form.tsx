@@ -12,9 +12,11 @@ import { DateTimeField } from "@/components/ui/date-time-field";
 import { Field } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select";
 import { TextareaField } from "@/components/ui/textarea";
+import { RichTextareaField } from "@/components/ui/rich-textarea";
 import { MapPicker } from "@/components/organizer/map-picker";
 import { SocialFields } from "@/components/social/social-fields";
 import { MediaFields } from "@/components/organizer/media-fields";
+import { EnglishVersion } from "@/components/organizer/english-version";
 import { ZonesEditor, type ZoneDraft } from "@/components/organizer/zones-editor";
 import { QuestionsEditor, type QuestionDraft } from "@/components/organizer/questions-editor";
 import { countryOptions } from "@/lib/countries";
@@ -60,6 +62,10 @@ export type EventFormValues = {
   payment_required: boolean;
   payment_info: string;
   payment_info_en: string;
+  media_approved_info: string;
+  media_approved_info_en: string;
+  media_rejected_info: string;
+  media_rejected_info_en: string;
   zones: ZoneDraft[];
   questions: QuestionDraft[];
   social: Partial<Record<"website_url" | "instagram_url" | "facebook_url" | "tiktok_url" | "youtube_url", string | null>>;
@@ -69,27 +75,6 @@ const initial: EventFormState = { status: "idle" };
 const HEAD_START = [0, 24, 72, 168, 720] as const;
 const MIN_PHOTOS = [0, 1, 2, 3, 4, 5] as const;
 const CONFIRM_DAYS = [0, 2, 3, 5, 7, 14] as const;
-
-/** Rozbalovací anglická verze textu (pro členy, kteří mají web v angličtině). */
-function EnglishVersion({
-  summary,
-  hint,
-  open,
-  children,
-}: {
-  summary: string;
-  hint: string;
-  open: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <details open={open} className="-mt-2 rounded-control border border-line px-4 py-3">
-      <summary className="cursor-pointer text-sm font-semibold text-ink">🇬🇧 {summary}</summary>
-      <p className="mt-1 mb-3 text-xs text-subtle">{hint}</p>
-      {children}
-    </details>
-  );
-}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -173,7 +158,7 @@ export function EventForm({
           />
         </div>
         <p className="-mt-3 text-xs text-subtle">{t("timezoneHint")}</p>
-        <TextareaField
+        <RichTextareaField
           label={t("descriptionLabel")}
           name="description"
           rows={5}
@@ -222,7 +207,7 @@ export function EventForm({
       </Section>
 
       <Section title={t("contentTitle")}>
-        <TextareaField
+        <RichTextareaField
           label={t("programLabel")}
           name="program"
           rows={6}
@@ -230,8 +215,8 @@ export function EventForm({
           defaultValue={values.program}
           hint={t("programHint")}
         />
-        <TextareaField label={t("rulesLabel")} name="rules" rows={5} maxLength={5000} defaultValue={values.rules} />
-        <TextareaField
+        <RichTextareaField label={t("rulesLabel")} name="rules" rows={5} maxLength={5000} defaultValue={values.rules} />
+        <RichTextareaField
           label={t("selectionLabel")}
           name="selection_criteria"
           rows={4}
@@ -266,7 +251,7 @@ export function EventForm({
 
       <Section title={t("registrationTitle")}>
         <p className="-mt-2 text-sm text-ink-soft">{t("registrationIntro")}</p>
-        <TextareaField
+        <RichTextareaField
           label={t("exhibitorInfoLabel")}
           name="exhibitor_info"
           rows={4}
@@ -388,7 +373,7 @@ export function EventForm({
             </option>
           ))}
         </SelectField>
-        <TextareaField
+        <RichTextareaField
           label={t("participantInfoLabel")}
           name="participant_info"
           rows={6}
@@ -401,7 +386,7 @@ export function EventForm({
           hint={t("englishVersionHint")}
           open={Boolean(values.participant_info_en)}
         >
-          <TextareaField
+          <RichTextareaField
             label={t("participantInfoEnLabel")}
             name="participant_info_en"
             rows={5}
@@ -409,7 +394,7 @@ export function EventForm({
             defaultValue={values.participant_info_en}
           />
         </EnglishVersion>
-        <TextareaField
+        <RichTextareaField
           label={t("rejectionInfoLabel")}
           name="rejection_info"
           rows={4}
@@ -422,7 +407,7 @@ export function EventForm({
           hint={t("englishVersionHint")}
           open={Boolean(values.rejection_info_en)}
         >
-          <TextareaField
+          <RichTextareaField
             label={t("rejectionInfoEnLabel")}
             name="rejection_info_en"
             rows={4}
@@ -455,7 +440,7 @@ export function EventForm({
         </label>
         {paymentRequired ? (
           <>
-            <TextareaField
+            <RichTextareaField
               label={t("paymentInfoLabel")}
               name="payment_info"
               rows={4}
@@ -465,7 +450,7 @@ export function EventForm({
               error={errorFor("payment_info")}
             />
             <EnglishVersion summary={t("englishVersion")} hint={t("englishVersionHint")} open={Boolean(values.payment_info_en)}>
-              <TextareaField
+              <RichTextareaField
                 label={t("paymentInfoEnLabel")}
                 name="payment_info_en"
                 rows={3}
@@ -494,6 +479,12 @@ export function EventForm({
           enabled={values.media_enabled}
           capacity={values.media_capacity}
           error={errorFor("media_capacity")}
+          texts={{
+            approved: values.media_approved_info,
+            approvedEn: values.media_approved_info_en,
+            rejected: values.media_rejected_info,
+            rejectedEn: values.media_rejected_info_en,
+          }}
         />
       </Section>
 
