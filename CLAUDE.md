@@ -259,3 +259,7 @@ Vlastník projektu **není programátor**. Proto:
 - Bezpečnostní hlavičky v `next.config.ts` (`X-Frame-Options: DENY` – web nejde vložit do iframe).
 - `submit_feedback`: nepřihlášení max 30/h, e-mail adminům max 10 připomínek/h (zbytek jen v `/admin`).
 - Zbývá (nízká priorita): `profiles` ukazuje návštěvníkům sloupec `role`; překlad tlačítkem jde i bez přihlášení (spotřeba DeepL); `leaderboard_*` počítají celou tabulku turb (při růstu přepsat / cachovat); pravidla „organizer reads applicants“ volají funkci pro každý řádek.
+
+## Technické poznámky (přihlášení v anonymním okně, 22. 12. 2026)
+- `signOut({ scope: "local" })` – odhlášení platí jen pro daný prohlížeč. Výchozí rozsah Supabase je `global` (odhlásí účet na všech zařízeních).
+- Připomínka „přihlášení se přeneslo mezi anonymním a běžným oknem“ se nepodařilo zopakovat (izolovaný test s oddělenými cookies, 1500 souběžných požadavků více uživatelů). Přihlášení nikdy neukládej do proměnné modulu ani do sdílené mezipaměti.

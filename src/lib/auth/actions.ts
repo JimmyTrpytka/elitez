@@ -189,6 +189,8 @@ export async function updatePassword(
 export async function signOut(formData: FormData): Promise<void> {
   const locale = readLocale(formData);
   const supabase = await createClient();
-  if (supabase) await supabase.auth.signOut();
+  // Jen tento prohlížeč. Výchozí „global“ by odhlásil účet na všech zařízeních
+  // (odhlášení v anonymním okně by zrušilo i přihlášení v běžném prohlížeči).
+  if (supabase) await supabase.auth.signOut({ scope: "local" });
   redirect(`/${locale}`);
 }
