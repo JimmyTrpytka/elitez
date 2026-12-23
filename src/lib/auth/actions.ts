@@ -17,6 +17,7 @@ export type AuthErrorKey =
   | "emailNotConfirmed"
   | "invalidEmail"
   | "passwordTooShort"
+  | "passwordMismatch"
   | "weakPassword"
   | "samePassword"
   | "ageRequired"
@@ -116,6 +117,9 @@ export async function signUp(
   if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
     return { status: "error", error: "passwordTooShort", email };
   }
+  if (formData.get("password_confirm") !== password) {
+    return { status: "error", error: "passwordMismatch", email };
+  }
   if (formData.get("age") !== "on") {
     return { status: "error", error: "ageRequired", email };
   }
@@ -173,6 +177,9 @@ export async function updatePassword(
   const password = formData.get("password");
   if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
     return { status: "error", error: "passwordTooShort" };
+  }
+  if (formData.get("password_confirm") !== password) {
+    return { status: "error", error: "passwordMismatch" };
   }
 
   const supabase = await createClient();

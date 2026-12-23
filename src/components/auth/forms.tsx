@@ -13,6 +13,7 @@ import {
   type AuthFormState,
 } from "@/lib/auth/actions";
 import { Field } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { Alert } from "@/components/ui/alert";
 import { FieldMessage } from "@/components/ui/field-message";
 import { buttonClasses } from "@/components/ui/button";
@@ -28,6 +29,7 @@ const FIELD_OF: Partial<Record<AuthErrorKey, string>> = {
   passwordTooShort: "password",
   weakPassword: "password",
   samePassword: "password",
+  passwordMismatch: "password_confirm",
   ageRequired: "age",
   promoRequired: "promo",
 };
@@ -76,10 +78,9 @@ export function LoginForm({ linkError, next }: { linkError: boolean; next?: stri
         key={`email-${lastEmail(state) ?? ""}`}
         error={errorFor("email")}
       />
-      <Field
+      <PasswordField
         label={t("passwordLabel")}
         name="password"
-        type="password"
         autoComplete="current-password"
         required
         error={errorFor("password")}
@@ -121,15 +122,21 @@ export function RegisterForm() {
         key={`email-${lastEmail(state) ?? ""}`}
         error={errorFor("email")}
       />
-      <Field
+      <PasswordField
         label={t("passwordLabel")}
         name="password"
-        type="password"
         autoComplete="new-password"
         minLength={8}
         required
         hint={t("passwordHint")}
         error={errorFor("password")}
+      />
+      <PasswordField
+        label={t("passwordConfirmLabel")}
+        name="password_confirm"
+        autoComplete="new-password"
+        required
+        error={errorFor("password_confirm")}
       />
       <div className="flex flex-col gap-1.5" data-field="age">
         <label className="flex items-start gap-3 text-sm text-ink">
@@ -224,15 +231,21 @@ export function ResetPasswordForm() {
   return (
     <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4" noValidate>
       {generalError ? <Alert tone="error">{generalError}</Alert> : null}
-      <Field
+      <PasswordField
         label={t("newPasswordLabel")}
         name="password"
-        type="password"
         autoComplete="new-password"
         minLength={8}
         required
         hint={t("passwordHint")}
         error={errorFor("password")}
+      />
+      <PasswordField
+        label={t("passwordConfirmLabel")}
+        name="password_confirm"
+        autoComplete="new-password"
+        required
+        error={errorFor("password_confirm")}
       />
       <SubmitButton label={t("resetSubmit")} pending={pending} />
     </form>

@@ -406,6 +406,17 @@ export async function deleteVehiclePhoto(photoId: string): Promise<ActionResult>
   return { ok: true };
 }
 
+/** Uloží vlastní pořadí aut v garáži (první = nahoře; platí i na profilu). */
+export async function reorderVehicles(orderedIds: string[]): Promise<ActionResult> {
+  const ctx = await requireUser();
+  if (!ctx || !orderedIds.length || !orderedIds.every((id) => UUID.test(id)))
+    return { ok: false, error: "notAllowed" };
+  const { error } = await ctx.supabase.rpc("reorder_vehicles", { p_vehicle_ids: orderedIds });
+  if (error) return { ok: false, error: "notAllowed" };
+  refreshGarage();
+  return { ok: true };
+}
+
 /** Uloží nové pořadí fotek (první = hlavní fotka). */
 export async function reorderVehiclePhotos(
   vehicleId: string,

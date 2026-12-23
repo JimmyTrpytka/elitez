@@ -263,3 +263,9 @@ Vlastník projektu **není programátor**. Proto:
 ## Technické poznámky (přihlášení v anonymním okně, 22. 12. 2026)
 - `signOut({ scope: "local" })` – odhlášení platí jen pro daný prohlížeč. Výchozí rozsah Supabase je `global` (odhlásí účet na všech zařízeních).
 - Připomínka „přihlášení se přeneslo mezi anonymním a běžným oknem“ se nepodařilo zopakovat (izolovaný test s oddělenými cookies, 1500 souběžných požadavků více uživatelů). Přihlášení nikdy neukládej do proměnné modulu ani do sdílené mezipaměti.
+
+## Technické poznámky (připomínky 22. 12. 2026)
+- `cn()` třídy jen spojuje (není to tailwind-merge). Dvě kolidující třídy (`bg-white/5` + `bg-accent`) rozhodne pořadí v CSS, ne pořadí v kódu → barvy varianty vždy NAHRAĎ, nepřidávej (kvůli tomu nebylo dané turbo nikdy žluté).
+- Poměr stran u náhledu: rodič `relative aspect-square overflow-hidden`, obrázek `absolute inset-0 h-full w-full object-cover`. Bez `overflow-hidden` fotka na výšku box roztáhne.
+- Pořadí aut: `vehicles.sort_order` (null = nezařazené, až za seřazenými), ukládá `reorder_vehicles(uuid[])` (security invoker, jen vlastní auta). UI `VehicleOrder` v `/garage`.
+- Heslo: `PasswordField` (oko), druhé pole `password_confirm` se kontroluje na serveru v `signUp` i `updatePassword`.

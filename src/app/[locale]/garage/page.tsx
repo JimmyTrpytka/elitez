@@ -9,6 +9,7 @@ import { getVehicleSocial } from "@/lib/data/social";
 import { PageShell } from "@/components/page-shell";
 import { GarageTabs } from "@/components/garage/garage-tabs";
 import { VehicleCard, VehicleGrid } from "@/components/garage/vehicle-card";
+import { VehicleOrder } from "@/components/garage/vehicle-order";
 import { Alert } from "@/components/ui/alert";
 import { buttonClasses } from "@/components/ui/button";
 import { SkeletonGrid } from "@/components/ui/skeleton";
@@ -73,17 +74,29 @@ async function GarageContent() {
           <p className="text-sm text-subtle">{t("fanHint")}</p>
         </div>
       ) : vehicles.length === 0 ? null : (
-        <VehicleGrid>
-          {vehicles.map((v) => (
-            <VehicleCard
-              key={v.id}
-              vehicle={v}
-              href={`/garage/${v.id}`}
-              showVisibility
-              turbos={social.get(v.id)?.turbos}
+        <>
+          {vehicles.length > 1 ? (
+            <VehicleOrder
+              vehicles={vehicles.map((v) => ({
+                id: v.id,
+                title: `${v.make} ${v.model}`,
+                year: v.year,
+                photoUrl: v.cover?.urls.md ?? null,
+              }))}
             />
-          ))}
-        </VehicleGrid>
+          ) : null}
+          <VehicleGrid>
+            {vehicles.map((v) => (
+              <VehicleCard
+                key={v.id}
+                vehicle={v}
+                href={`/garage/${v.id}`}
+                showVisibility
+                turbos={social.get(v.id)?.turbos}
+              />
+            ))}
+          </VehicleGrid>
+        </>
       )}
 
       {/* Prodaná auta – na předchozí projekty jsou lidé hrdí */}

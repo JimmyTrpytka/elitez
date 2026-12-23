@@ -241,6 +241,12 @@ Cíl: registrace na Trojhalí (stovky přihlášek, výběr ~200 aut) musí být
 ### 5.1o Žebříčky bez časového limitu (rozhodnuto 21. 12. 2026)
 - Dokud web nepoužívá víc lidí pravidelně, žebříčky počítají vše od začátku (bez týdne / měsíce / roku) a přepínač období se nezobrazuje. Na úvodní stránce je místo „Auto týdne“ „Nejoblíbenější auto“. Zapíná se zpět v `SITE.leaderboardPeriods` (`src/lib/site-config.ts`).
 
+### 5.1p Připomínky 22. 12. 2026
+- **Turbo:** žluté tlačítko = turbo jsem dal, bílé = nedal. Bez popisku „Dáno“. Odebrání se dál potvrzuje.
+- **Přehled přihlášek:** náhledy aut jsou vždy čtverec (1:1, oříznuté); v detailu přihlášky zůstávají celé fotky.
+- **Heslo:** při registraci a při nastavení nového hesla se zadává dvakrát; u každého hesla (i při přihlášení) je oko pro zobrazení.
+- **Pořadí aut v garáži** si majitel určuje sám; stejné pořadí platí na profilu a při výběru auta na event. Nově přidané auto se zařadí za seřazená. Prodaná auta se dál řadí podle srdcovky a data prodeje.
+
 ### 5.2 Ticketing
 **Ve v1 není.** Registrace je jen žádost o účast. Vstupné se řeší mimo aplikaci (jako dosud).
 **Odkaz na předprodej (rozhodnuto 15. 12. 2026):** pořadatel může u eventu vyplnit odkaz na prodej vstupenek u jiné služby (GoOut, Ticketportal…) a krátký popisek; na stránce eventu se ukáže tlačítko „Koupit vstupenky“. Peníze přes ELITEZ nejdou. Vlastní prodej případně později (po ostré zkoušce registrací).
