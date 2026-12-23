@@ -234,10 +234,10 @@ async function RegistrationsContent({
                 }}
                 className="flex flex-1 flex-col"
               >
-                <div className="aspect-[4/3] bg-muted">
+                <div className="relative aspect-square overflow-hidden bg-muted">
                   {r.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={r.coverUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-1 p-4 pb-2">

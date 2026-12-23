@@ -112,7 +112,10 @@
     "submitting": "Sending…",
     "privacyNote": "By signing up you acknowledge the",
     "privacyLink": "privacy policy",
-    "promoLabel": "I agree to the use of photos and content published on my profile for presentation and promotional purposes of ELITEZ CLUB, including sharing on social media."
+    "promoLabel": "I agree to the use of photos and content published on my profile for presentation and promotional purposes of ELITEZ CLUB, including sharing on social media.",
+    "passwordConfirmLabel": "Repeat password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "Errors": {
     "invalidCredentials": "Incorrect email or password.",
@@ -127,7 +130,8 @@
     "linkInvalid": "The link could not be opened (it expired or opened in a different browser). If you were confirming your sign-up, your account is most likely already confirmed – just sign in.",
     "notConfigured": "The app isn't connected to the database yet (Supabase settings are missing).",
     "generic": "Something went wrong. Please try again.",
-    "promoRequired": "You can't join the club without this consent."
+    "promoRequired": "You can't join the club without this consent.",
+    "passwordMismatch": "The passwords don't match. Check them for a typo."
   },
   "NotFound": {
     "title": "This page won’t start",
@@ -1437,7 +1441,6 @@
     },
     "doubleTapHint": "double-tap a photo = turbo",
     "given": "You already gave a turbo",
-    "givenShort": "Given",
     "removeQuestion": "You already gave a turbo here. Do you really want to take it back?",
     "keep": "Keep it"
   },
@@ -2349,5 +2352,14 @@
     "heading": "Larger heading (whole line)",
     "headingShort": "Heading",
     "hint": "Select text and tap. Example: **bold**, *italic*, __underline__."
+  },
+  "VehicleOrder": {
+    "open": "Change car order",
+    "title": "Car order",
+    "hint": "Use the arrows to arrange your cars. The first one is shown at the top of your garage and profile.",
+    "up": "Move up: {title}",
+    "down": "Move down: {title}",
+    "save": "Save order",
+    "error": "The order could not be saved. Please try again."
   }
 }

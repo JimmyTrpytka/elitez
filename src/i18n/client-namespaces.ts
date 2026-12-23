@@ -58,6 +58,7 @@ export const CLIENT_NAMESPACES = [
   "Translate",
   "Upload",
   "Vehicle",
+  "VehicleOrder",
   "VehicleSettings",
   "Welcome",
 ] as const;

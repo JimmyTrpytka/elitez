@@ -82,6 +82,7 @@ export async function getRegistrationFormContext(): Promise<RegistrationFormCont
       .select("id, make, model, year, visibility, vehicle_photos(id, vehicle_id, position, format, created_at)")
       .eq("owner_id", auth.user.id)
       .eq("status", "current")
+      .order("sort_order", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: false }),
     supabase
       .from("event_registrations")

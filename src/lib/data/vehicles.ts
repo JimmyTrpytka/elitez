@@ -91,8 +91,12 @@ export async function listMyVehicles(
     .select(`*, vehicle_photos(${PHOTO_COLUMNS})`)
     .eq("owner_id", auth.user.id)
     .eq("status", status)
-    .order(status === "former" ? "sold_on" : "created_at", { ascending: false, nullsFirst: false })
-    .order("acquired_on", { ascending: false, nullsFirst: false });
+    // Současná auta: vlastní pořadí majitele, nezařazená (nová) za nimi od nejnovějšího
+    .order(status === "former" ? "sold_on" : "sort_order", {
+      ascending: status === "current",
+      nullsFirst: false,
+    })
+    .order(status === "former" ? "acquired_on" : "created_at", { ascending: false, nullsFirst: false });
   return toCards(supabase, data ?? []);
 }
 
@@ -106,6 +110,7 @@ export async function listVisibleVehiclesOfOwner(
     .from("vehicles")
     .select(`*, vehicle_photos(${PHOTO_COLUMNS})`)
     .eq("owner_id", ownerId)
+    .order("sort_order", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false });
   return toCards(supabase, data ?? []);
 }

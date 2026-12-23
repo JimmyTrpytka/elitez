@@ -112,7 +112,10 @@
     "submitting": "Odesílám…",
     "privacyNote": "Registrací bereš na vědomí",
     "privacyLink": "zásady ochrany osobních údajů",
-    "promoLabel": "Souhlasím s využitím fotografií a obsahu zveřejněného na mém profilu pro prezentační a propagační účely ELITEZ CLUB, včetně sdílení na sociálních sítích."
+    "promoLabel": "Souhlasím s využitím fotografií a obsahu zveřejněného na mém profilu pro prezentační a propagační účely ELITEZ CLUB, včetně sdílení na sociálních sítích.",
+    "passwordConfirmLabel": "Heslo znovu pro kontrolu",
+    "showPassword": "Zobrazit heslo",
+    "hidePassword": "Skrýt heslo"
   },
   "Errors": {
     "invalidCredentials": "Nesprávný e-mail nebo heslo.",
@@ -127,7 +130,8 @@
     "linkInvalid": "Odkaz se nepodařilo otevřít (vypršel, nebo se otevřel v jiném prohlížeči). Pokud jsi potvrzoval(a) registraci, účet je nejspíš už potvrzený – stačí se přihlásit.",
     "notConfigured": "Aplikace zatím není připojená k databázi (chybí nastavení Supabase).",
     "generic": "Něco se pokazilo. Zkus to prosím znovu.",
-    "promoRequired": "Bez tohoto souhlasu se do klubu registrovat nejde."
+    "promoRequired": "Bez tohoto souhlasu se do klubu registrovat nejde.",
+    "passwordMismatch": "Hesla se neshodují. Zkontroluj, jestli v jednom z nich není překlep."
   },
   "NotFound": {
     "title": "Tahle stránka nenaskočila",
@@ -1437,7 +1441,6 @@
     },
     "doubleTapHint": "dvojklik na fotku = turbo",
     "given": "Turbo už jsi dal(a)",
-    "givenShort": "Dáno",
     "removeQuestion": "Tady už turbo máš. Chceš ho opravdu odebrat?",
     "keep": "Nechat"
   },
@@ -2349,5 +2352,14 @@
     "heading": "Větší nadpis (celý řádek)",
     "headingShort": "Nadpis",
     "hint": "Označ text a klepni. Ukázka: **tučně**, *kurzíva*, __podtržení__."
+  },
+  "VehicleOrder": {
+    "open": "Změnit pořadí aut",
+    "title": "Pořadí aut",
+    "hint": "Šipkami posuň auta, jak je chceš mít. První bude nahoře v garáži i na tvém profilu.",
+    "up": "Posunout výš: {title}",
+    "down": "Posunout níž: {title}",
+    "save": "Uložit pořadí",
+    "error": "Pořadí se nepodařilo uložit. Zkus to prosím znovu."
   }
 }

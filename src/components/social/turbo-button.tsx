@@ -19,6 +19,9 @@ const variants = {
   dark: "bg-white/5 text-white ring-1 ring-white/15 hover:bg-white/10",
 } as const;
 
+/** Žluté = turbo jsem dal; bílé = nedal (bez dalšího popisku, připomínka 22. 12.). */
+const givenColors = "bg-accent text-ink ring-1 ring-accent hover:bg-accent-strong";
+
 /**
  * Tlačítko turba (řízené zvenku – stav drží rodič, aby se shodoval
  * v mřížce i v prohlížeči fotek). Změna se projeví hned, server ji potvrdí.
@@ -67,10 +70,12 @@ export function TurboButton({
   }[size];
   const icon = size === "sm" ? "h-5 w-5" : size === "lg" ? "h-7 w-7" : "h-6 w-6";
   const count = formatCount(state.count, locale);
+  // Dané turbo NAHRAZUJE barvy varianty. Přidat je nestačí: o vítězi rozhoduje
+  // pořadí v CSS, ne pořadí tříd, a tlačítko pak zůstalo bílé.
   const base = cn(
     "relative inline-flex shrink-0 items-center rounded-full font-semibold tabular-nums transition-colors",
     sizes,
-    variants[variant],
+    mode === "active" && state.given ? givenColors : variants[variant],
     className,
   );
 
@@ -86,7 +91,7 @@ export function TurboButton({
   if (mode === "own") {
     return (
       <span className={cn(base, "cursor-default hover:bg-transparent")} title={t("ownHint")}>
-        <TurboIcon className={cn(icon, state.count > 0 && "text-accent")} />
+        <TurboIcon className={icon} />
         <span>{count}</span>
         <span className="sr-only">{t("turboCount", { count: state.count })}</span>
       </span>
@@ -120,22 +125,12 @@ export function TurboButton({
         aria-expanded={state.given ? confirmRemove : undefined}
         aria-label={`${state.given ? t("given") : t("give")} (${t("turboCount", { count: state.count })})`}
         title={state.given ? t("given") : t("give")}
-        className={cn(
-          base,
-          "cursor-pointer disabled:cursor-wait",
-          // Dané turbo = plně žluté (jako zakliknutý like), na žluté černý text
-          state.given && "bg-accent text-ink ring-accent hover:bg-accent-strong",
-        )}
+        className={cn(base, "cursor-pointer disabled:cursor-wait")}
       >
         <span key={spin} className={cn("inline-flex", spin > 0 && state.given && "turbo-spin")}>
           <TurboIcon className={icon} filled={state.given} />
         </span>
         <span>{count}</span>
-        {state.given ? (
-          <span className="border-l border-ink/25 pl-1.5 text-[0.8em] font-bold tracking-wide uppercase">
-            ✓ {t("givenShort")}
-          </span>
-        ) : null}
       </button>
       {confirmRemove ? (
         <span

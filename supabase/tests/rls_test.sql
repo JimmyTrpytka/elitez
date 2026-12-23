@@ -3063,6 +3063,30 @@ do $$ begin
   end if;
 end $$;
 
+-- =====================================================================
+-- Vlastní pořadí aut: majitel mění jen svá auta, návštěvník nic
+-- =====================================================================
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000a11c","role":"authenticated"}', true);
+set local role authenticated;
+select public.reorder_vehicles(array[
+  '00000000-0000-4000-b000-00000000000b',
+  '00000000-0000-4000-b000-0000000000f1',
+  '00000000-0000-4000-b000-00000000000a']::uuid[]);
+reset role;
+do $$ begin
+  if (select sort_order from public.vehicles where id = '00000000-0000-4000-b000-00000000000b') is distinct from 0
+     or (select sort_order from public.vehicles where id = '00000000-0000-4000-b000-00000000000a') is distinct from 2 then
+    raise exception 'FAIL: pořadí vlastních aut se neuložilo';
+  end if;
+  if (select sort_order from public.vehicles where id = '00000000-0000-4000-b000-0000000000f1') is not null then
+    raise exception 'FAIL: šlo změnit pořadí cizího auta';
+  end if;
+  if has_function_privilege('anon', 'public.reorder_vehicles(uuid[])', 'execute') then
+    raise exception 'FAIL: návštěvník smí volat reorder_vehicles';
+  end if;
+end $$;
+
 select 'OK: všechny testy pravidel přístupu prošly' as vysledek;
 
 rollback;

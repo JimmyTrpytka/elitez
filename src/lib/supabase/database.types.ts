@@ -1932,6 +1932,7 @@ export type Database = {
           power_hp: number | null
           proud_of: string | null
           sold_on: string | null
+          sort_order: number | null
           status: Database["public"]["Enums"]["vehicle_status"]
           story: string | null
           type: Database["public"]["Enums"]["vehicle_type"]
@@ -1954,6 +1955,7 @@ export type Database = {
           power_hp?: number | null
           proud_of?: string | null
           sold_on?: string | null
+          sort_order?: number | null
           status?: Database["public"]["Enums"]["vehicle_status"]
           story?: string | null
           type?: Database["public"]["Enums"]["vehicle_type"]
@@ -1976,6 +1978,7 @@ export type Database = {
           power_hp?: number | null
           proud_of?: string | null
           sold_on?: string | null
+          sort_order?: number | null
           status?: Database["public"]["Enums"]["vehicle_status"]
           story?: string | null
           type?: Database["public"]["Enums"]["vehicle_type"]
@@ -2863,6 +2866,7 @@ export type Database = {
         Args: { p_organizer_id: string; p_user_id: string }
         Returns: undefined
       }
+      reorder_vehicles: { Args: { p_vehicle_ids: string[] }; Returns: undefined }
       reply_registration_info: {
         Args: { p_registration_id: string; p_reply: string }
         Returns: {
